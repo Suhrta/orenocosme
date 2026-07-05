@@ -13,6 +13,8 @@ const categoryLabels: Record<string, string> = {
   skincare: "スキンケア",
   makeup: "メイク",
   age: "年代別",
+  comparison: "比較",
+  seasonal: "季節",
 };
 
 export default async function ArticlesPage() {
