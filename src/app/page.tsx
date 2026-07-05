@@ -328,6 +328,53 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* About: メンズコスメの口コミ分析 */}
+      <section className="bg-background-secondary py-12 md:py-16">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-bold text-foreground mb-2 font-brush text-center">
+            メンズコスメの口コミを、AIが徹底分析
+          </h2>
+          <div className="w-10 h-[3px] bg-foreground mx-auto mb-6" />
+          <div className="space-y-4 text-sm md:text-base text-foreground-muted leading-relaxed">
+            <p>
+              「オレのコスメ」は、メンズコスメの<strong className="text-foreground font-medium">口コミ・評判</strong>をAIが分析してまとめる、男性のためのコスメ比較サイトです。
+              Amazon・楽天に投稿された実際の口コミを収集し、AIが<strong className="text-foreground font-medium">メリット・デメリット</strong>を要約。
+              「本当に保湿されるのか」「ベタつかないか」「コスパは良いか」といった、購入前に知りたいリアルな評価がひと目でわかります。
+            </p>
+            <p>
+              洗顔・化粧水・乳液・オールインワン・美容液・BBクリーム・日焼け止めなど、カテゴリ別に人気メンズコスメをランキング。
+              口コミ評価とレビュー件数をもとに、多くの男性から支持されているアイテムだけを厳選しています。
+              バルクオム・NULL・ORBIS Mr.・無印良品・資生堂など、
+              <Link href="/brands" className="text-foreground underline underline-offset-2 hover:no-underline">
+                人気ブランドの特徴や口コミ
+              </Link>
+              も比較できます。
+            </p>
+            <p>
+              自分の肌質や悩みに合うアイテムがわからない方は、無料の
+              <Link href="/diagnosis" className="text-foreground underline underline-offset-2 hover:no-underline">
+                AI肌診断
+              </Link>
+              がおすすめ。簡単な質問に答えるだけで、あなたに合ったメンズコスメとスキンケア方法をAIが提案します。
+            </p>
+          </div>
+          <div className="flex flex-wrap justify-center gap-3 mt-8">
+            <Link
+              href="/ranking"
+              className="text-sm px-5 py-2.5 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors"
+            >
+              ランキングを見る
+            </Link>
+            <Link
+              href="/brands"
+              className="text-sm px-5 py-2.5 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors"
+            >
+              ブランドから探す
+            </Link>
+          </div>
+        </div>
+      </section>
+
       {/* Stats */}
       <section className="py-10 md:py-12 border-t border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

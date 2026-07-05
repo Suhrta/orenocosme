@@ -6,6 +6,7 @@ import { useState } from "react";
 
 const navItems = [
   { label: "ランキング", href: "/ranking" },
+  { label: "ブランド", href: "/brands" },
   { label: "商品検索", href: "/products" },
   { label: "診断", href: "/diagnosis" },
   { label: "コラム", href: "/articles" },

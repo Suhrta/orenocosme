@@ -95,7 +95,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   );
 
   const brandPages: MetadataRoute.Sitemap = (brands ?? []).map((b) => ({
-    url: `${BASE_URL}/products?brand=${b.slug}`,
+    url: `${BASE_URL}/brands/${b.slug}`,
+    lastModified: new Date(),
     changeFrequency: "weekly",
     priority: 0.6,
   }));

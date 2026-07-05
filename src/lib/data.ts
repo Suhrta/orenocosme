@@ -156,6 +156,19 @@ export const getFilteredProducts = unstable_cache(
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
 );
 
+export const getBrandBySlug = unstable_cache(
+  async (slug: string): Promise<Brand | null> => {
+    const { data } = await supabase
+      .from("brands")
+      .select("*")
+      .eq("slug", slug)
+      .single();
+    return (data as Brand) ?? null;
+  },
+  ["brand-by-slug"],
+  { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
+);
+
 export const getProductsByBrand = unstable_cache(
   async (brandSlug: string): Promise<ProductWithRelations[]> => {
     const { data: brand } = await supabase
@@ -172,6 +185,22 @@ export const getProductsByBrand = unstable_cache(
     return (data as ProductWithRelations[]) ?? [];
   },
   ["products-by-brand"],
+  { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
+);
+
+// ブランドごとの登録商品数を { brandId: count } で返す。
+// /brands 一覧で件数バッジ表示や 0 件ブランドの出し分けに使う。
+export const getBrandProductCounts = unstable_cache(
+  async (): Promise<Record<number, number>> => {
+    const { data } = await supabase.from("products").select("brand_id");
+    const counts: Record<number, number> = {};
+    for (const row of data ?? []) {
+      const id = (row as { brand_id: number }).brand_id;
+      counts[id] = (counts[id] ?? 0) + 1;
+    }
+    return counts;
+  },
+  ["brand-product-counts"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
 );
 

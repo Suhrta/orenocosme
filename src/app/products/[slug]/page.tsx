@@ -161,7 +161,7 @@ export default async function ProductDetailPage(
           <div>
             {brand && (
               <Link
-                href={`/products?brand=${brand.slug}`}
+                href={`/brands/${brand.slug}`}
                 className="text-sm text-foreground-muted hover:text-foreground transition-colors"
               >
                 {brand.name}
@@ -369,7 +369,7 @@ export default async function ProductDetailPage(
           )}
           {brand && (
             <Link
-              href={`/products?brand=${brand.slug}`}
+              href={`/brands/${brand.slug}`}
               className="text-sm px-4 py-2 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
             >
               {brand.name}の商品一覧 →
