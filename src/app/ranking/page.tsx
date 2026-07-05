@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { getCategories, getRankedProducts } from "@/lib/data";
+import { effectiveRating } from "@/lib/types";
 
 export const revalidate = 3600;
 
@@ -14,7 +15,7 @@ export async function generateMetadata(
     title:
       "メンズコスメおすすめランキング【2026年最新】洗顔・化粧水・乳液TOP10",
     description:
-      "Amazon口コミをAIが分析して決定したメンズコスメランキング。洗顔料・化粧水・乳液・オールインワンなどカテゴリ別TOP10を毎月更新。本当に評価が高いアイテムだけ厳選。",
+      "Amazon・楽天の口コミをAIが分析して決定したメンズコスメランキング。洗顔料・化粧水・乳液・オールインワンなどカテゴリ別TOP10を毎月更新。本当に評価が高いアイテムだけ厳選。",
     // ?category= の旧URLはカテゴリ別ランキングの実ページに正規化
     alternates: { canonical: category ? `/ranking/${category}` : "/ranking" },
   };
@@ -62,7 +63,7 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
             メンズコスメ おすすめランキング【2026年】
           </h1>
           <p className="text-sm text-foreground-muted">
-            Amazon評価が高いメンズコスメをカテゴリ別に紹介
+            Amazon・楽天の評価が高いメンズコスメをカテゴリ別に紹介
           </p>
         </div>
       </section>
@@ -96,6 +97,7 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
               {products.map((product, index) => {
                 const rank = index + 1;
                 const isTop3 = rank <= 3;
+                const { rating, count } = effectiveRating(product);
 
                 return (
                   <Link
@@ -177,12 +179,12 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                           </svg>
                           <span className="text-sm font-medium">
-                            {product.amazon_rating}
+                            {rating}
                           </span>
                         </div>
-                        {product.amazon_review_count != null && (
+                        {count != null && (
                           <span className="text-xs text-foreground-muted">
-                            ({product.amazon_review_count.toLocaleString()}件)
+                            ({count.toLocaleString()}件)
                           </span>
                         )}
                       </div>

@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { supabase } from "./supabase";
 import type { Article, Brand, Category, ProductWithRelations } from "./types";
+import { effectiveRating } from "./types";
 
 // 商品・記事は日次更新程度なので 1 時間キャッシュ（ISR）。
 // 下層の Supabase fetch は no-store だが、unstable_cache が「関数の返り値」を
@@ -205,15 +206,14 @@ export const getBrandProductCounts = unstable_cache(
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
 );
 
+// ランキング掲載の最低レビュー件数（Amazon/楽天いずれかで満たせばよい）。
+const RANKING_MIN_REVIEWS = 10;
+
 export const getRankedProducts = unstable_cache(
   async (categorySlug?: string): Promise<ProductWithRelations[]> => {
     let query = supabase
       .from("products")
-      .select("*, brands(*), categories(*)")
-      .not("amazon_rating", "is", null)
-      .gte("amazon_review_count", 10)
-      .order("amazon_rating", { ascending: false })
-      .order("amazon_review_count", { ascending: false });
+      .select("*, brands(*), categories(*)");
 
     if (categorySlug) {
       const { data: cat } = await supabase
@@ -226,7 +226,19 @@ export const getRankedProducts = unstable_cache(
     }
 
     const { data } = await query;
-    return (data as ProductWithRelations[]) ?? [];
+    const products = (data as ProductWithRelations[]) ?? [];
+
+    // Amazon 評価を優先し、無ければ楽天評価にフォールバックしてランク付け。
+    // どちらかで最低レビュー件数を満たす商品のみ掲載する。
+    return products
+      .map((p) => ({ p, r: effectiveRating(p) }))
+      .filter(({ r }) => r.rating != null && (r.count ?? 0) >= RANKING_MIN_REVIEWS)
+      .sort(
+        (a, b) =>
+          (b.r.rating ?? 0) - (a.r.rating ?? 0) ||
+          (b.r.count ?? 0) - (a.r.count ?? 0)
+      )
+      .map(({ p }) => p);
   },
   ["ranked-products"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }

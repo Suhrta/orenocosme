@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getRankedProducts } from "@/lib/data";
+import { effectiveRating } from "@/lib/types";
 
 export const revalidate = 3600;
 
@@ -23,7 +24,7 @@ export async function generateMetadata(
   const category = await findCategory(slug);
   if (!category) return {};
   const title = `${category.name}のおすすめランキング【2026年最新】メンズコスメ人気${category.name}TOP10`;
-  const description = `メンズ${category.name}の人気ランキング。Amazonの口コミ評価が高い順に厳選。AIが分析したメリット・デメリット・価格・評価を比較して、本当に評価の高い${category.name}が見つかります。`;
+  const description = `メンズ${category.name}の人気ランキング。Amazon・楽天の口コミ評価が高い順に厳選。AIが分析したメリット・デメリット・価格・評価を比較して、本当に評価の高い${category.name}が見つかります。`;
   return {
     title,
     description,
@@ -95,7 +96,7 @@ export default async function CategoryRankingPage(
             {category.name}のおすすめランキング【2026年】
           </h1>
           <p className="text-sm text-foreground-muted leading-relaxed max-w-3xl">
-            メンズ{category.name}を、Amazonのレビュー評価が高い順にランキングしました。
+            メンズ{category.name}を、Amazon・楽天のレビュー評価が高い順にランキングしました。
             口コミ評価が高く、レビュー件数の多い本当に支持されているアイテムだけを厳選。
             各商品のメリット・デメリットはAIが口コミを分析して要約しています。
             価格や評価を比較して、自分に合う{category.name}を見つけてください。
@@ -137,6 +138,7 @@ export default async function CategoryRankingPage(
               {products.map((product, index) => {
                 const rank = index + 1;
                 const isTop3 = rank <= 3;
+                const { rating, count } = effectiveRating(product);
                 return (
                   <Link
                     key={product.id}
@@ -209,11 +211,11 @@ export default async function CategoryRankingPage(
                           <svg width="14" height="14" viewBox="0 0 24 24" fill="#111" stroke="none">
                             <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
                           </svg>
-                          <span className="text-sm font-medium">{product.amazon_rating}</span>
+                          <span className="text-sm font-medium">{rating}</span>
                         </div>
-                        {product.amazon_review_count != null && (
+                        {count != null && (
                           <span className="text-xs text-foreground-muted">
-                            ({product.amazon_review_count.toLocaleString()}件)
+                            ({count.toLocaleString()}件)
                           </span>
                         )}
                       </div>

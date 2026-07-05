@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/types";
+import { effectiveRating } from "@/lib/types";
 
 export function ProductCard({ product }: { product: ProductWithRelations }) {
+  const { rating, count } = effectiveRating(product);
   return (
     <Link
       href={`/products/${product.slug}`}
@@ -30,7 +32,7 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
         <h3 className="text-sm font-medium text-foreground mb-2 line-clamp-2">
           {product.name}
         </h3>
-        {product.amazon_rating != null && (
+        {rating != null && (
           <div className="flex items-center gap-2 mb-2">
             <div className="flex items-center gap-1">
               <svg
@@ -42,13 +44,11 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
               >
                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
               </svg>
-              <span className="text-sm font-medium">
-                {product.amazon_rating}
-              </span>
+              <span className="text-sm font-medium">{rating}</span>
             </div>
-            {product.amazon_review_count != null && (
+            {count != null && (
               <span className="text-xs text-foreground-muted">
-                ({product.amazon_review_count.toLocaleString()}件)
+                ({count.toLocaleString()}件)
               </span>
             )}
           </div>

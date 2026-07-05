@@ -42,6 +42,25 @@ export type ProductWithRelations = Product & {
   categories: Category | null;
 };
 
+// 表示・ランキング用の実効評価。Amazon を優先し、無ければ楽天にフォールバックする。
+// （楽天値を amazon_rating に混ぜず、出典を保ったまま扱うためのヘルパー）
+export type RatingSource = "amazon" | "rakuten" | null;
+
+export function effectiveRating(p: {
+  amazon_rating: number | null;
+  amazon_review_count: number | null;
+  rakuten_rating: number | null;
+  rakuten_review_count: number | null;
+}): { rating: number | null; count: number | null; source: RatingSource } {
+  if (p.amazon_rating != null) {
+    return { rating: p.amazon_rating, count: p.amazon_review_count, source: "amazon" };
+  }
+  if (p.rakuten_rating != null) {
+    return { rating: p.rakuten_rating, count: p.rakuten_review_count, source: "rakuten" };
+  }
+  return { rating: null, count: null, source: null };
+}
+
 export type Article = {
   id: number;
   title: string;

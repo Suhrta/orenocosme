@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/data";
+import { effectiveRating } from "@/lib/types";
 
 export const revalidate = 3600;
 
@@ -50,6 +51,7 @@ export default async function ProductDetailPage(
 
   const brand = product.brands;
   const category = product.categories;
+  const { rating, count: ratingCount } = effectiveRating(product);
 
   const productUrl = `https://oreno-cosme.com/products/${product.slug}`;
 
@@ -71,16 +73,15 @@ export default async function ProductDetailPage(
         availability: "https://schema.org/InStock",
       },
     }),
-    ...(product.amazon_rating != null && {
-      aggregateRating: {
-        "@type": "AggregateRating",
-        ratingValue: product.amazon_rating,
-        bestRating: 5,
-        ...(product.amazon_review_count != null && {
-          reviewCount: product.amazon_review_count,
-        }),
-      },
-    }),
+    ...(rating != null &&
+      (ratingCount ?? 0) > 0 && {
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: rating,
+          bestRating: 5,
+          reviewCount: ratingCount,
+        },
+      }),
   };
 
   const breadcrumbTrail = [
