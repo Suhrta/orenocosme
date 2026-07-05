@@ -17,6 +17,7 @@ export const categoryEnNames: Record<string, string> = {
   "bb-cream": "BB CREAM",
   sunscreen: "SUN SCREEN",
   serum: "SERUM",
+  "moisturizing-cream": "CREAM",
 };
 
 export const getCategories = unstable_cache(
