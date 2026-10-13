@@ -62,6 +62,16 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-12 pt-8 border-t border-white/20 text-center text-xs text-white/40">
+          <p className="mb-2">
+            <a
+              href="https://developers.rakuten.com/"
+              target="_blank"
+              rel="noopener"
+              className="text-white/60 hover:text-white transition-colors"
+            >
+              Supported by Rakuten Developers
+            </a>
+          </p>
           &copy; {new Date().getFullYear()} オレのコスメ All rights reserved.
         </div>
       </div>
