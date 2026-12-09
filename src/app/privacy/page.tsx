@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { AMAZON_ASSOCIATE_DISCLOSURE } from "@/lib/affiliate";
 
 export const metadata: Metadata = {
   title: "プライバシーポリシー",
@@ -19,8 +20,7 @@ const sections = [
   },
   {
     title: "アフィリエイトプログラムについて",
-    content:
-      "当サイトは、Amazon.co.jpアソシエイト、楽天アフィリエイト、A8.net等のアフィリエイトプログラムに参加しています。当サイト内のリンクを経由して商品を購入された場合、当サイトに紹介料が支払われることがあります。商品の価格や在庫状況はリンク先の各サイトの情報が正となります。",
+    content: `${AMAZON_ASSOCIATE_DISCLOSURE}また、楽天アフィリエイト、A8.net等のアフィリエイトプログラムにも参加しています。本サイトのリンクには広告が含まれており、当サイト内のリンクを経由して商品を購入された場合、当サイトに紹介料が支払われることがあります。商品の価格や在庫状況はリンク先の各サイトの情報が正となります。`,
   },
   {
     title: "AIによるレビュー分析について",

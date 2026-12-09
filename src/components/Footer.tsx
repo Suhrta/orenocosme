@@ -1,4 +1,8 @@
 import Link from "next/link";
+import {
+  AFFILIATE_AD_DISCLOSURE,
+  AMAZON_ASSOCIATE_DISCLOSURE,
+} from "@/lib/affiliate";
 
 const footerLinks = [
   {
@@ -62,6 +66,8 @@ export function Footer() {
           ))}
         </div>
         <div className="mt-12 pt-8 border-t border-white/20 text-center text-xs text-white/40">
+          <p className="mb-1 leading-relaxed">{AMAZON_ASSOCIATE_DISCLOSURE}</p>
+          <p className="mb-4 leading-relaxed">{AFFILIATE_AD_DISCLOSURE}</p>
           <p className="mb-2">
             <a
               href="https://developers.rakuten.com/"

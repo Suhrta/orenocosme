@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getProductBySlug, getProducts } from "@/lib/data";
 import { effectiveRating } from "@/lib/types";
+import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
 
 export const revalidate = 3600;
 
@@ -287,7 +288,10 @@ export default async function ProductDetailPage(
                 </a>
               )}
               <a
-                href={product.affiliate_links?.amazon ?? `https://www.amazon.co.jp/s?k=${encodeURIComponent((brand?.name ?? '') + ' ' + product.name)}`}
+                href={buildAmazonUrl({
+                  keyword: `${brand?.name ?? ""} ${product.name}`,
+                  url: product.affiliate_links?.amazon,
+                })}
                 target="_blank"
                 rel="sponsored nofollow noopener"
                 className="flex-1 inline-flex items-center justify-center px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm"
@@ -295,7 +299,10 @@ export default async function ProductDetailPage(
                 Amazonで購入
               </a>
               <a
-                href={product.affiliate_links?.rakuten ?? `https://hb.afl.rakuten.co.jp/ichiba/5419daa8.c81c3582.5419daa9.cef22a14/?pc=${encodeURIComponent(`https://search.rakuten.co.jp/search/mall/${(brand?.name ?? '') + ' ' + product.name}/`)}&link_type=text`}
+                href={buildRakutenUrl({
+                  keyword: `${brand?.name ?? ""} ${product.name}`,
+                  url: product.affiliate_links?.rakuten,
+                })}
                 target="_blank"
                 rel="nofollow sponsored noopener"
                 className="flex-1 inline-flex items-center justify-center px-6 py-3 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors text-sm"

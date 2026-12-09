@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  AFFILIATE_AD_DISCLOSURE,
+  AMAZON_ASSOCIATE_DISCLOSURE,
+} from "@/lib/affiliate";
 
 export const metadata: Metadata = {
   title: "運営者情報",
@@ -56,6 +60,18 @@ export default function AboutPage() {
           </h2>
           <p className="text-sm text-foreground-muted leading-relaxed">
             「オレのコスメ」は、メンズコスメに特化した総合ガイドです。AIによるレビュー分析で、あなたに合ったメンズコスメが見つかります。各ECサイトやメーカーの情報をもとに、洗顔料・化粧水・乳液・日焼け止めなど幅広いカテゴリのメンズコスメを紹介しています。
+          </p>
+        </div>
+
+        <div className="mt-10">
+          <h2 className="text-lg font-bold text-foreground mb-3">
+            アフィリエイトについて
+          </h2>
+          <p className="text-sm text-foreground-muted leading-relaxed">
+            {AMAZON_ASSOCIATE_DISCLOSURE}
+          </p>
+          <p className="text-sm text-foreground-muted leading-relaxed mt-2">
+            {AFFILIATE_AD_DISCLOSURE}
           </p>
         </div>
 
