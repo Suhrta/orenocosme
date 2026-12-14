@@ -5,6 +5,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { AffiliateClickTracker } from "@/components/AffiliateClickTracker";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
 
@@ -71,6 +72,7 @@ export default function RootLayout({
         <main className="flex-1">{children}</main>
         <Footer />
         <Analytics />
+        {GA_ID && <AffiliateClickTracker />}
       </body>
     </html>
   );
