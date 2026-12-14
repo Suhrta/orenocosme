@@ -37,6 +37,25 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
 
   const others = features.filter((f) => f.slug !== feature.slug);
 
+  const bySlug = new Map(all.map((p) => [p.slug, p]));
+  const sets = (feature.sets ?? []).map((set) => {
+    const items = set.slugs.map((s) => bySlug.get(s)).filter((p) => p != null);
+    const total = items.reduce((sum, p) => sum + (p.price ?? 0), 0);
+    return { ...set, items, total };
+  });
+
+  const faqJsonLd = feature.faq?.length
+    ? {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: feature.faq.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }
+    : null;
+
   const allListed = sections.flatMap((s) => s.products);
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -64,6 +83,9 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
+      {faqJsonLd && (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+      )}
 
       <section className="bg-background-secondary py-10 md:py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -147,6 +169,74 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
           </div>
         </section>
       ))}
+
+      {sets.length > 0 && (
+        <section className="bg-background-secondary py-10 md:py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">{feature.setsHeading ?? "おすすめセット"}</h2>
+            <div className="w-10 h-[3px] bg-foreground mb-6" />
+            <div className="grid md:grid-cols-3 gap-4">
+              {sets.map((set) => (
+                <div key={set.name} className="bg-white border border-border rounded-lg p-5 flex flex-col">
+                  <h3 className="text-base font-bold text-foreground mb-1">{set.name}</h3>
+                  <p className="text-xs text-foreground-muted leading-relaxed mb-4">{set.lead}</p>
+                  <ul className="space-y-2 mb-4">
+                    {set.items.map((p) => (
+                      <li key={p.id}>
+                        <Link href={`/products/${p.slug}`} className="flex items-baseline justify-between gap-3 text-sm hover:underline underline-offset-2">
+                          <span className="text-foreground">
+                            <span className="text-xs text-foreground-muted mr-1">{p.categories?.name}</span>
+                            {p.brands?.name} {p.name}
+                          </span>
+                          <span className="text-foreground-muted shrink-0">{p.price != null ? `¥${p.price.toLocaleString()}` : "-"}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-auto pt-3 border-t border-border text-right text-sm">
+                    合計 <span className="text-lg font-bold text-foreground">¥{set.total.toLocaleString()}</span>
+                    <span className="text-xs text-foreground-muted">（参考価格）</span>
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {feature.extraTips?.map((block) => (
+        <section key={block.heading} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+          <div className="border border-border rounded-lg p-5 md:p-6 bg-white">
+            <h2 className="text-base md:text-lg font-bold text-foreground mb-3">{block.heading}</h2>
+            <ul className="space-y-2 text-sm text-foreground-muted leading-relaxed">
+              {block.items.map((t, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="text-foreground font-bold">・</span>
+                  <span>{t}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      ))}
+
+      {feature.faq && feature.faq.length > 0 && (
+        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">よくある質問</h2>
+          <div className="w-10 h-[3px] bg-foreground mb-6" />
+          <div className="divide-y divide-border border-y border-border">
+            {feature.faq.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer list-none flex justify-between gap-4 text-sm md:text-base font-bold text-foreground">
+                  <span>Q. {f.q}</span>
+                  <span className="text-foreground-muted group-open:rotate-45 transition-transform">＋</span>
+                </summary>
+                <p className="mt-3 text-sm text-foreground-muted leading-relaxed">A. {f.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="bg-background-secondary py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

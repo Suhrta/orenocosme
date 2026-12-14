@@ -187,7 +187,7 @@ export default async function Home() {
       <section className="pt-10 md:pt-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <SectionHeading title="特集" href="/features" />
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="grid grid-cols-2 lg:grid-cols-3 gap-3">
             {features.map((f) => (
               <Link
                 key={f.slug}
