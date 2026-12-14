@@ -43,7 +43,7 @@ function normalize(it) {
   };
 }
 
-async function searchItems(keyword, { hits = 10, sort = "-reviewCount" } = {}) {
+async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode } = {}) {
   const appId = process.env.RAKUTEN_APP_ID;
   const accessKey = process.env.RAKUTEN_ACCESS_KEY;
   const affId = process.env.RAKUTEN_AFFILIATE_ID;
@@ -54,10 +54,12 @@ async function searchItems(keyword, { hits = 10, sort = "-reviewCount" } = {}) {
   u.searchParams.set("applicationId", appId);
   u.searchParams.set("accessKey", accessKey);
   if (affId) u.searchParams.set("affiliateId", affId);
-  u.searchParams.set("keyword", keyword);
+  // itemCode 指定時は商品を一意に特定できる（keyword は不要）
+  if (itemCode) u.searchParams.set("itemCode", itemCode);
+  else u.searchParams.set("keyword", keyword);
   u.searchParams.set("hits", String(hits));
   u.searchParams.set("format", "json");
-  u.searchParams.set("sort", sort);
+  if (!itemCode) u.searchParams.set("sort", sort);
 
   const { status, body } = await httpsGet(u.toString(), {
     Origin: ORIGIN,
@@ -68,6 +70,10 @@ async function searchItems(keyword, { hits = 10, sort = "-reviewCount" } = {}) {
     json = JSON.parse(body);
   } catch {
     throw new Error(`Rakuten API 応答が不正 (HTTP ${status}): ${body.slice(0, 120)}`);
+  }
+  // エラー形式は2種類ある: { errors: ... } と { error, error_description }
+  if (json.error) {
+    throw new Error(`Rakuten API error ${status}: ${json.error} (${json.error_description ?? ""})`);
   }
   if (json.errors) {
     throw new Error(`Rakuten API error ${status}: ${JSON.stringify(json.errors)}`);
