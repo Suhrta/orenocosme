@@ -1,12 +1,17 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getProducts, getCategories, getReviewedProducts } from "@/lib/data";
+import {
+  getCategories,
+  getReviewedProducts,
+  getRankedProducts,
+  getBrands,
+  getBrandProductCounts,
+  getArticles,
+} from "@/lib/data";
 import { ProductCard } from "@/components/ProductCard";
-import { CategoryCard } from "@/components/CategoryCard";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { AIReviewCarousel } from "@/components/AIReviewCarousel";
-import { Star } from "lucide-react";
 
 export const revalidate = 3600;
 
@@ -19,74 +24,53 @@ export const metadata: Metadata = {
   },
 };
 
-const features = [
-  {
-    icon: <Star size={32} strokeWidth={1.5} />,
-    title: "ランキング",
-    desc: "人気アイテムを部門別にリアルタイムで更新",
-    href: "/ranking",
-  },
-  {
-    icon: (
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        <path d="M8 10h8M8 14h4" />
-      </svg>
-    ),
-    title: "AIレビュー分析",
-    desc: "AIが口コミのメリデメを分析",
-    href: "/products",
-  },
-  {
-    icon: (
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <circle cx="11" cy="11" r="8" />
-        <path d="m21 21-4.3-4.3" />
-      </svg>
-    ),
-    title: "商品検索",
-    desc: "肌質・悩み・目的から自分に合う商品を検索",
-    href: "/products",
-  },
-  {
-    icon: (
-      <svg
-        width="32"
-        height="32"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
-        <path d="M8 7h6M8 11h4" />
-      </svg>
-    ),
-    title: "特集・コラム",
-    desc: "スキンケアの基礎知識やトレンド情報をお届け",
-    href: "/articles",
-  },
+// GA4で閲覧数の多い記事（2026-11-16〜12-13）。新着より前に出す。
+const POPULAR_ARTICLE_SLUGS = [
+  "mens-whitening-lotion-ranking",
+  "mens-pore-care-toner-ranking",
+  "mens-aging-care-lotion-ranking",
+  "mens-depacos-brand-guide",
 ];
+
+const categoryShortNames: Record<string, string> = {
+  "face-wash": "洗顔",
+  toner: "化粧水",
+  emulsion: "乳液",
+  "all-in-one": "オールインワン",
+  "bb-cream": "BBクリーム",
+  sunscreen: "日焼け止め",
+  serum: "美容液",
+  "moisturizing-cream": "保湿クリーム",
+};
+
+const articleCategoryLabels: Record<string, string> = {
+  beginner: "初心者向け",
+  skincare: "スキンケア",
+  makeup: "メイク",
+  age: "年代別",
+  comparison: "比較",
+  seasonal: "季節",
+};
+
+function SectionHeading({ title, href, linkLabel = "すべて見る" }: { title: string; href: string; linkLabel?: string }) {
+  return (
+    <div className="flex items-center justify-between mb-6">
+      <div>
+        <h2 className="text-2xl font-bold text-foreground font-brush">{title}</h2>
+        <div className="w-10 h-[3px] bg-foreground mt-2" />
+      </div>
+      <Link
+        href={href}
+        className="text-sm text-foreground-muted hover:text-foreground flex items-center gap-1 transition-colors"
+      >
+        {linkLabel}
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M5 12h14M12 5l7 7-7 7" />
+        </svg>
+      </Link>
+    </div>
+  );
+}
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -106,12 +90,30 @@ const jsonLd = {
 };
 
 export default async function Home() {
-  const [products, categories, reviewedProducts] =
+  const [rankedProducts, categories, reviewedProducts, brands, brandCounts, articles] =
     await Promise.all([
-      getProducts(4),
+      getRankedProducts(),
       getCategories(),
       getReviewedProducts(5),
+      getBrands(),
+      getBrandProductCounts(),
+      getArticles(),
     ]);
+
+  const products = rankedProducts.slice(0, 8);
+
+  const topBrands = [...brands]
+    .filter((b) => (brandCounts[b.id] ?? 0) > 0)
+    .sort((a, b) => (brandCounts[b.id] ?? 0) - (brandCounts[a.id] ?? 0))
+    .slice(0, 8);
+
+  const popularArticles = POPULAR_ARTICLE_SLUGS.map((slug) =>
+    articles.find((a) => a.slug === slug)
+  ).filter((a): a is NonNullable<typeof a> => a != null);
+  const latestArticles = articles
+    .filter((a) => !POPULAR_ARTICLE_SLUGS.includes(a.slug))
+    .slice(0, 6 - Math.min(popularArticles.length, 3));
+  const homeArticles = [...popularArticles.slice(0, 3), ...latestArticles];
 
   return (
     <>
@@ -132,8 +134,8 @@ export default async function Home() {
               className="object-cover"
             />
             <div className="absolute inset-0 bg-white/50 md:bg-transparent" />
-            <div className="relative min-h-[400px] md:min-h-[480px] lg:min-h-[540px] flex items-center">
-              <div className="px-8 md:px-12 py-12 md:py-16 w-full">
+            <div className="relative min-h-[320px] md:min-h-[440px] lg:min-h-[500px] flex items-center">
+              <div className="px-6 md:px-12 py-10 md:py-16 w-full">
                 <div className="max-w-md md:max-w-lg">
               <h1 className="animate-fade-in-up text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight mb-4 font-brush">
                 俺の肌に、
@@ -145,12 +147,34 @@ export default async function Home() {
                 <br className="hidden sm:block" />
                 あなたに合ったアイテムが見つかる。
               </p>
-              <Link
-                href="/products"
-                className="animate-fade-in-up-delay-2 inline-flex items-center px-8 py-4 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors"
-              >
-                今すぐチェックする
-              </Link>
+              <div className="animate-fade-in-up-delay-2">
+                <p className="text-xs font-medium text-foreground mb-2">カテゴリ別ランキング</p>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {categories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      href={`/ranking/${cat.slug}`}
+                      className="text-xs md:text-sm px-3 py-1.5 bg-white/90 border border-foreground/20 rounded-full text-foreground hover:bg-foreground hover:text-white transition-colors"
+                    >
+                      {categoryShortNames[cat.slug] ?? cat.name}
+                    </Link>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <Link
+                    href="/brands"
+                    className="inline-flex items-center px-6 py-3 bg-foreground text-white text-sm font-medium rounded hover:bg-foreground/90 transition-colors"
+                  >
+                    ブランドから探す
+                  </Link>
+                  <Link
+                    href="/diagnosis"
+                    className="inline-flex items-center px-6 py-3 bg-white/90 border border-foreground text-foreground text-sm font-medium rounded hover:bg-foreground hover:text-white transition-colors"
+                  >
+                    無料AI肌診断
+                  </Link>
+                </div>
+              </div>
                 </div>
               </div>
             </div>
@@ -158,45 +182,98 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Features */}
-      <section className="py-10 md:py-12">
+      {/* Popular Brands */}
+      <section className="py-10 md:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4">
-            {features.map((f, i) => {
-              const borders = [
-                "border-r border-b md:border-b-0",
-                "border-b md:border-b-0 md:border-r",
-                "border-r",
-                "",
-              ][i];
-              const inner = (
-                <div
-                  className={`text-center px-4 py-6 h-full transition-colors border-border ${borders} ${
-                    f.href !== "#" ? "hover:bg-foreground/5 cursor-pointer" : ""
-                  }`}
-                >
-                  <div className="inline-flex items-center justify-center w-12 h-12 mb-3 text-foreground">
-                    {f.icon}
-                  </div>
-                  <h3 className="text-sm font-bold text-foreground mb-2">
-                    {f.title}
-                  </h3>
-                  <p className="text-xs text-foreground-muted leading-relaxed">
-                    {f.desc}
-                  </p>
+          <SectionHeading title="人気ブランドから探す" href="/brands" linkLabel={`全${brands.length}ブランド`} />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {topBrands.map((brand) => (
+              <Link
+                key={brand.id}
+                href={`/brands/${brand.slug}`}
+                className="group flex items-center gap-3 bg-white border border-border rounded-lg p-3 md:p-4 hover:shadow-md hover:border-foreground/30 transition-all"
+              >
+                <div className="w-10 h-10 bg-background-secondary rounded-lg flex items-center justify-center shrink-0">
+                  <span className="text-xs font-bold text-foreground-muted">{brand.name.charAt(0)}</span>
                 </div>
-              );
-              return f.href !== "#" ? (
-                <Link key={f.title} href={f.href}>
-                  {inner}
-                </Link>
-              ) : (
-                <div key={f.title}>{inner}</div>
-              );
-            })}
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-foreground truncate group-hover:text-foreground-muted transition-colors">
+                    {brand.name}
+                  </p>
+                  <p className="text-xs text-foreground-muted">{brandCounts[brand.id]}商品の口コミ</p>
+                </div>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
+
+      {/* Popular Products */}
+      <section className="bg-background-secondary py-10 md:py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-foreground font-brush">
+                口コミ評価の高いメンズコスメ
+              </h2>
+              <div className="w-10 h-[3px] bg-foreground mt-2" />
+            </div>
+            <Link
+              href="/ranking"
+              className="text-sm text-foreground-muted hover:text-foreground flex items-center gap-1 transition-colors"
+            >
+              すべて見る
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+              >
+                <path d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Articles */}
+      {homeArticles.length > 0 && (
+        <section className="py-10 md:py-14">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <SectionHeading title="よく読まれている記事" href="/articles" />
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {homeArticles.map((article, i) => (
+                <Link
+                  key={article.slug}
+                  href={`/articles/${article.slug}`}
+                  className="block border border-border rounded-lg p-5 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <div className="flex items-center gap-2 mb-2">
+                    {i < Math.min(popularArticles.length, 3) ? (
+                      <span className="text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">人気</span>
+                    ) : (
+                      <span className="text-[10px] font-bold px-2 py-0.5 border border-foreground text-foreground rounded">新着</span>
+                    )}
+                    {article.category && (
+                      <span className="text-[10px] text-foreground-muted">
+                        {articleCategoryLabels[article.category] ?? article.category}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="text-sm font-bold text-foreground leading-relaxed line-clamp-3">{article.title}</h3>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* AI Skin Diagnosis CTA */}
       <section className="bg-background-secondary py-12 md:py-16">
@@ -238,76 +315,6 @@ export default async function Home() {
             <div className="flex justify-center">
               <PhoneMockup />
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Categories */}
-      <section className="py-10 md:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground font-brush">
-                注目のカテゴリー
-              </h2>
-              <div className="w-10 h-[3px] bg-foreground mt-2" />
-            </div>
-            <Link
-              href="/products"
-              className="text-sm text-foreground-muted hover:text-foreground flex items-center gap-1 transition-colors"
-            >
-              すべて見る
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-          <div className="flex gap-4 overflow-x-auto scrollbar-hide -mx-4 px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-            {categories.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} />
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Popular Products */}
-      <section className="bg-background-secondary py-10 md:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-2xl font-bold text-foreground font-brush">
-                人気のメンズコスメ
-              </h2>
-              <div className="w-10 h-[3px] bg-foreground mt-2" />
-            </div>
-            <Link
-              href="/products"
-              className="text-sm text-foreground-muted hover:text-foreground flex items-center gap-1 transition-colors"
-            >
-              すべて見る
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-              >
-                <path d="M5 12h14M12 5l7 7-7 7" />
-              </svg>
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {products.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
           </div>
         </div>
       </section>
