@@ -9,6 +9,8 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY
 );
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 const CATEGORIES = ["beginner", "skincare", "makeup", "age", "comparison", "seasonal"];
 
 async function pickTopic(existingTitles, productsJson) {
@@ -19,6 +21,7 @@ async function pickTopic(existingTitles, productsJson) {
       {
         role: "user",
         content: `メンズコスメ・スキンケアの記事トピックを1つ提案してください。
+今年は${CURRENT_YEAR}年です。タイトルに年を入れる場合は必ず「${CURRENT_YEAR}年」にしてください。
 
 既存の記事タイトル（重複を避けてください）:
 ${existingTitles.map((t) => `- ${t}`).join("\n") || "（まだありません）"}
@@ -47,6 +50,7 @@ JSONのみ返してください。`,
 
 function buildPrompt(title, productsJson) {
   return `あなたはメンズスキンケアの専門ライターです。以下のテーマで、スキンケア初心者の20〜30代男性向けの記事を書いてください。
+- 今年は${CURRENT_YEAR}年です。本文で年に触れる場合は${CURRENT_YEAR}年を基準にする
 - 1,500〜2,000文字
 - マークダウン形式（h2, h3, リスト、太字を使用）
 - フレンドリーで読みやすい口調
