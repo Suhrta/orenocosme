@@ -2,7 +2,15 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getProductBySlug, getProducts } from "@/lib/data";
+import {
+  getProductBySlug,
+  getProducts,
+  getArticles,
+  getRankedProducts,
+} from "@/lib/data";
+import { ProductCard } from "@/components/ProductCard";
+import { articlesForProduct } from "@/lib/linking";
+import { features, resolveSection } from "@/lib/features";
 import { effectiveRating } from "@/lib/types";
 import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
 
@@ -55,6 +63,31 @@ export default async function ProductDetailPage(
   const { rating, count: ratingCount } = effectiveRating(product);
 
   const productUrl = `https://oreno-cosme.com/products/${product.slug}`;
+
+  const [allProducts, allArticles, rankedInCategory] = await Promise.all([
+    getProducts(),
+    getArticles(),
+    category ? getRankedProducts(category.slug) : Promise.resolve([]),
+  ]);
+
+  // 同じカテゴリの代替候補: ランキング上位から自分と同ブランドを除いて4件。
+  // ランキング掲載条件を満たさない商品が多いカテゴリは、同カテゴリの残りで補う。
+  const sameCategory = [
+    ...rankedInCategory,
+    ...allProducts.filter(
+      (p) => p.category_id === product.category_id && !rankedInCategory.some((r) => r.id === p.id)
+    ),
+  ];
+  const alternatives = sameCategory
+    .filter((p) => p.id !== product.id && p.brand_id !== product.brand_id)
+    .slice(0, 4);
+  const sameBrand = allProducts
+    .filter((p) => p.brand_id === product.brand_id && p.id !== product.id)
+    .slice(0, 4);
+  const mentionedIn = articlesForProduct(product, allArticles, allProducts).slice(0, 5);
+  const inFeatures = features.filter((f) =>
+    f.sections.some((s) => resolveSection(s, allProducts).some((p) => p.id === product.id))
+  );
 
   const jsonLd: Record<string, unknown> = {
     "@context": "https://schema.org",
@@ -365,6 +398,62 @@ export default async function ProductDetailPage(
             )}
           </div>
         </div>
+
+        {inFeatures.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-foreground mb-4">この商品が掲載されている特集</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {inFeatures.map((f) => (
+                <Link
+                  key={f.slug}
+                  href={`/features/${f.slug}`}
+                  className="flex items-center gap-2 border border-border rounded-lg p-3 bg-white hover:shadow-md transition-all"
+                >
+                  <span className="text-xl" aria-hidden>{f.emoji}</span>
+                  <span className="text-sm font-bold text-foreground leading-snug">{f.shortTitle}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {alternatives.length > 0 && category && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-foreground mb-1">ほかの{category.name}と比べる</h2>
+            <p className="text-xs text-foreground-muted mb-4">口コミ評価の高い{category.name}から、他ブランドの商品を表示しています</p>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {alternatives.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {sameBrand.length > 0 && brand && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-foreground mb-4">{brand.name}のほかの商品</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {sameBrand.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {mentionedIn.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-foreground mb-4">この商品が登場する記事</h2>
+            <ul className="divide-y divide-border border-y border-border">
+              {mentionedIn.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="block py-3 text-sm text-foreground hover:underline underline-offset-2">
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <nav className="mt-12 pt-8 border-t border-border flex flex-wrap gap-3">
           {category && (

@@ -6,8 +6,10 @@ import { notFound } from "next/navigation";
 import {
   getArticles,
   getArticleBySlug,
-  getProductsByIds,
+  getProducts,
 } from "@/lib/data";
+import { autoLinkProducts, findMentionedProducts } from "@/lib/linking";
+import { features, resolveSection } from "@/lib/features";
 import { ProductCard } from "@/components/ProductCard";
 
 export const revalidate = 3600;
@@ -62,9 +64,27 @@ export default async function ArticleDetailPage(
 
   if (!article) notFound();
 
-  const relatedProducts = article.related_product_ids
-    ? await getProductsByIds(article.related_product_ids)
-    : [];
+  const [allProducts, allArticles] = await Promise.all([getProducts(), getArticles()]);
+  const body = autoLinkProducts(article.body ?? "", allProducts);
+
+  // 関連商品: 生成時に指定されたもの＋本文で言及されたもの（最大8件）
+  const relatedIds = new Set(article.related_product_ids ?? []);
+  const mentioned = findMentionedProducts(article.body ?? "", allProducts);
+  const relatedProducts = [
+    ...allProducts.filter((p) => relatedIds.has(p.id)),
+    ...mentioned.filter((p) => !relatedIds.has(p.id)),
+  ].slice(0, 8);
+
+  // 関連する特集: 関連商品を1つ以上含む特集
+  const relatedProductIds = new Set(relatedProducts.map((p) => p.id));
+  const relatedFeatures = features.filter((f) =>
+    f.sections.some((s) => resolveSection(s, allProducts).some((p) => relatedProductIds.has(p.id)))
+  ).slice(0, 3);
+
+  // 同じカテゴリの新しい記事
+  const moreArticles = allArticles
+    .filter((a) => a.slug !== article.slug && a.category === article.category)
+    .slice(0, 4);
 
   const articleUrl = `https://oreno-cosme.com/articles/${article.slug}`;
 
@@ -201,9 +221,19 @@ export default async function ArticleDetailPage(
                 <tr className="even:bg-background-secondary">{children}</tr>
               ),
               hr: () => <hr className="border-border my-8" />,
+              a: ({ href, children }) =>
+                href?.startsWith("/") ? (
+                  <Link href={href} className="text-foreground font-medium underline underline-offset-2 hover:no-underline">
+                    {children}
+                  </Link>
+                ) : (
+                  <a href={href} target="_blank" rel="nofollow noopener" className="underline underline-offset-2">
+                    {children}
+                  </a>
+                ),
             }}
           >
-            {article.body ?? ""}
+            {body}
           </Markdown>
         </div>
 
@@ -217,6 +247,39 @@ export default async function ArticleDetailPage(
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>
+          </section>
+        )}
+
+        {relatedFeatures.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-lg font-bold text-foreground mb-4">この記事に関連する特集</h2>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {relatedFeatures.map((f) => (
+                <Link
+                  key={f.slug}
+                  href={`/features/${f.slug}`}
+                  className="flex items-center gap-2 border border-border rounded-lg p-3 bg-white hover:shadow-md transition-all"
+                >
+                  <span className="text-xl" aria-hidden>{f.emoji}</span>
+                  <span className="text-sm font-bold text-foreground leading-snug">{f.shortTitle}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {moreArticles.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-lg font-bold text-foreground mb-4">あわせて読みたい</h2>
+            <ul className="divide-y divide-border border-y border-border">
+              {moreArticles.map((a) => (
+                <li key={a.slug}>
+                  <Link href={`/articles/${a.slug}`} className="block py-3 text-sm text-foreground hover:underline underline-offset-2">
+                    {a.title}
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </section>
         )}
       </article>
