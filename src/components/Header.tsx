@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 const navItems = [
+  { label: "特集", href: "/features" },
   { label: "ランキング", href: "/ranking" },
   { label: "ブランド", href: "/brands" },
   { label: "商品検索", href: "/products" },

@@ -10,6 +10,7 @@ import {
   getArticles,
 } from "@/lib/data";
 import { ProductCard } from "@/components/ProductCard";
+import { features } from "@/lib/features";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { AIReviewCarousel } from "@/components/AIReviewCarousel";
 
@@ -178,6 +179,30 @@ export default async function Home() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Features */}
+      <section className="pt-10 md:pt-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading title="特集" href="/features" />
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            {features.map((f) => (
+              <Link
+                key={f.slug}
+                href={`/features/${f.slug}`}
+                className="relative flex flex-col gap-2 bg-background-secondary rounded-lg p-4 hover:bg-foreground hover:text-white transition-colors group"
+              >
+                {f.badge && (
+                  <span className="absolute top-3 right-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded group-hover:bg-white group-hover:text-foreground">
+                    {f.badge}
+                  </span>
+                )}
+                <span className="text-2xl" aria-hidden>{f.emoji}</span>
+                <span className="text-sm font-bold leading-snug">{f.shortTitle}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

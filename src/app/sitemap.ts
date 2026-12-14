@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
+import { features } from "@/lib/features";
 
 const BASE_URL = "https://oreno-cosme.com";
 
@@ -108,8 +109,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
+  const featurePages: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/features`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    ...features.map((f) => ({
+      url: `${BASE_URL}/features/${f.slug}`,
+      lastModified: new Date(f.updatedAt),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ];
+
   return [
     ...staticPages,
+    ...featurePages,
     ...productPages,
     ...categoryPages,
     ...brandPages,
