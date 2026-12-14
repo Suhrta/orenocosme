@@ -34,6 +34,8 @@ export type Product = {
   amazon_review_count: number | null;
   rakuten_rating: number | null;
   rakuten_review_count: number | null;
+  skin_types: string[];
+  concerns: string[];
   created_at: string;
 };
 

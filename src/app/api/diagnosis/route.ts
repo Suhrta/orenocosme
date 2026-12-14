@@ -43,6 +43,21 @@ const BURST_WINDOW = 60;
 const DAILY_MAX = 50; // 1日あたり
 const DAILY_WINDOW = 86400;
 
+// 診断の選択肢 → 商品タグ（src/lib/tags.ts）の対応。候補の絞り込みに使う。
+const SKIN_TYPE_TAG: Record<string, string> = {
+  "全体的にテカる": "oily",
+  "全体的につっぱる": "dry",
+  "Tゾーンだけテカり、頬は乾く": "combination",
+  "赤みやヒリつきが出やすい": "sensitive",
+};
+const CONCERN_TAG: Record<string, string> = {
+  "ニキビ・吹き出物": "acne",
+  "毛穴の開き・黒ずみ": "pores",
+  "シミ・くすみ": "dullness",
+  "乾燥・かさつき": "dryness",
+  "テカリ・ベタつき": "shine",
+};
+
 const MAX_PRODUCTS_TO_LLM = 30; // LLM に渡す候補商品の上限
 
 function badRequest(message: string) {
@@ -131,7 +146,7 @@ export async function POST(request: Request) {
     const { data: products, error: dbError } = await supabase
       .from("products")
       .select(
-        "id, name, slug, price, ai_review_pros, ai_review_cons, brands(name), categories(name)"
+        "id, name, slug, price, ai_review_pros, ai_review_cons, skin_types, concerns, amazon_review_count, rakuten_review_count, brands(name), categories(name)"
       );
 
     if (dbError) {
@@ -152,7 +167,19 @@ export async function POST(request: Request) {
     if (candidates.length < 10) {
       candidates = allProducts;
     }
-    candidates = candidates.slice(0, MAX_PRODUCTS_TO_LLM);
+    // 肌質・悩みタグが合う商品を優先して LLM に渡す（肌質一致 +2、悩み一致 +1 ずつ）。
+    // 30代以上はエイジングケアも加点。同点はレビュー件数の多い順。
+    const wantSkin = SKIN_TYPE_TAG[skinType];
+    const wantConcerns = concernList.map((c) => CONCERN_TAG[c]).filter(Boolean);
+    if (age === "30代" || age === "40代以上") wantConcerns.push("aging");
+    const score = (p: (typeof candidates)[number]) =>
+      ((p.skin_types as string[] | null)?.includes(wantSkin) ? 2 : 0) +
+      wantConcerns.filter((c) => (p.concerns as string[] | null)?.includes(c)).length;
+    const reviews = (p: (typeof candidates)[number]) =>
+      ((p.amazon_review_count as number | null) ?? (p.rakuten_review_count as number | null) ?? 0);
+    candidates = [...candidates]
+      .sort((a, b) => score(b) - score(a) || reviews(b) - reviews(a))
+      .slice(0, MAX_PRODUCTS_TO_LLM);
 
     const productList = candidates.map((p) => ({
       id: p.id,
@@ -164,6 +191,8 @@ export async function POST(request: Request) {
         (p.categories as unknown as { name: string } | null)?.name ?? "",
       pros: p.ai_review_pros,
       cons: p.ai_review_cons,
+      suited_skin: p.skin_types,
+      suited_concerns: p.concerns,
     }));
 
     const prompt = `あなたはメンズスキンケアの専門家です。以下のユーザー情報と商品データベースを元に、最適な診断結果を返してください。

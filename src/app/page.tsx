@@ -11,6 +11,7 @@ import {
 } from "@/lib/data";
 import { ProductCard } from "@/components/ProductCard";
 import { features } from "@/lib/features";
+import { CONCERNS, CONCERN_KEYS, SKIN_TYPES, SKIN_TYPE_KEYS } from "@/lib/tags";
 import { PhoneMockup } from "@/components/PhoneMockup";
 import { AIReviewCarousel } from "@/components/AIReviewCarousel";
 
@@ -203,6 +204,29 @@ export default async function Home() {
                 <span className="text-sm font-bold leading-snug">{f.shortTitle}</span>
               </Link>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Skin type / concern */}
+      <section className="pt-10 md:pt-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <SectionHeading title="肌質・悩みから探す" href="/concerns" />
+          <div className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              {SKIN_TYPE_KEYS.map((k) => (
+                <Link key={k} href={`/concerns/${k}`} className="text-sm px-4 py-2 bg-foreground text-white rounded-full hover:bg-foreground/80 transition-colors">
+                  {SKIN_TYPES[k].label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {CONCERN_KEYS.map((k) => (
+                <Link key={k} href={`/concerns/${k}`} className="text-sm px-4 py-2 border border-border rounded-full text-foreground hover:border-foreground transition-colors">
+                  {CONCERNS[k].label}
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </section>

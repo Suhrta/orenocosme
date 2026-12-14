@@ -11,6 +11,8 @@ import {
 import { ProductCard } from "@/components/ProductCard";
 import { articlesForProduct } from "@/lib/linking";
 import { features, resolveSection } from "@/lib/features";
+import { tagInfo } from "@/lib/tags";
+import { getComparePairs } from "@/lib/compare";
 import { effectiveRating } from "@/lib/types";
 import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
 
@@ -64,11 +66,15 @@ export default async function ProductDetailPage(
 
   const productUrl = `https://oreno-cosme.com/products/${product.slug}`;
 
-  const [allProducts, allArticles, rankedInCategory] = await Promise.all([
+  const [allProducts, allArticles, rankedInCategory, comparePairs] = await Promise.all([
     getProducts(),
     getArticles(),
     category ? getRankedProducts(category.slug) : Promise.resolve([]),
+    getComparePairs(),
   ]);
+  const compareWith = comparePairs
+    .filter((c) => c.a.id === product.id || c.b.id === product.id)
+    .map((c) => ({ key: c.key, other: c.a.id === product.id ? c.b : c.a }));
 
   // 同じカテゴリの代替候補: ランキング上位から自分と同ブランドを除いて4件。
   // ランキング掲載条件を満たさない商品が多いカテゴリは、同カテゴリの残りで補う。
@@ -344,6 +350,27 @@ export default async function ProductDetailPage(
               </a>
             </div>
 
+            {(product.skin_types?.length > 0 || product.concerns?.length > 0) && (
+              <div className="mt-8">
+                <p className="text-xs font-bold text-foreground mb-2">こんな肌・悩みの人に</p>
+                <div className="flex flex-wrap gap-2">
+                  {[...(product.skin_types ?? []), ...(product.concerns ?? [])].map((t) => {
+                    const info = tagInfo(t);
+                    if (!info) return null;
+                    return (
+                      <Link
+                        key={t}
+                        href={`/concerns/${t}`}
+                        className="text-xs px-3 py-1.5 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+                      >
+                        {info.label}
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             {/* AI Review - Pros & Cons */}
             {((product.ai_review_pros && product.ai_review_pros.length > 0) ||
               (product.ai_review_cons && product.ai_review_cons.length > 0)) && (
@@ -411,6 +438,27 @@ export default async function ProductDetailPage(
                 >
                   <span className="text-xl" aria-hidden>{f.emoji}</span>
                   <span className="text-sm font-bold text-foreground leading-snug">{f.shortTitle}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {compareWith.length > 0 && (
+          <section className="mt-12">
+            <h2 className="text-lg font-bold text-foreground mb-4">人気商品と比較する</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {compareWith.map(({ key, other }) => (
+                <Link
+                  key={key}
+                  href={`/compare/${key}`}
+                  className="flex items-center justify-between gap-3 border border-border rounded-lg p-3 bg-white hover:shadow-md transition-all"
+                >
+                  <span className="text-sm text-foreground leading-snug">
+                    <span className="text-xs text-foreground-muted">vs </span>
+                    {other.brands?.name} {other.name}
+                  </span>
+                  <span className="text-xs text-foreground-muted shrink-0">比較 →</span>
                 </Link>
               ))}
             </div>

@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
 import { features } from "@/lib/features";
+import { ALL_TAG_KEYS } from "@/lib/tags";
+import { getComparePairs } from "@/lib/compare";
 
 const BASE_URL = "https://oreno-cosme.com";
 
@@ -119,9 +121,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
   ];
 
+  const concernPages: MetadataRoute.Sitemap = [
+    { url: `${BASE_URL}/concerns`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.8 },
+    ...ALL_TAG_KEYS.map((t) => ({
+      url: `${BASE_URL}/concerns/${t}`,
+      lastModified: new Date(),
+      changeFrequency: "weekly" as const,
+      priority: 0.8,
+    })),
+  ];
+
+  const comparePages: MetadataRoute.Sitemap = (await getComparePairs()).map((c) => ({
+    url: `${BASE_URL}/compare/${c.key}`,
+    lastModified: new Date(),
+    changeFrequency: "weekly" as const,
+    priority: 0.6,
+  }));
+
   return [
     ...staticPages,
     ...featurePages,
+    ...concernPages,
+    ...comparePages,
     ...productPages,
     ...categoryPages,
     ...brandPages,
