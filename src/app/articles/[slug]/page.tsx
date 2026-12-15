@@ -122,8 +122,8 @@ export default async function ArticleDetailPage(
     image: "https://oreno-cosme.com/images/hero-bg.png",
     author: {
       "@type": "Organization",
-      name: "オレのコスメ",
-      url: "https://oreno-cosme.com",
+      name: "オレのコスメ編集部",
+      url: "https://oreno-cosme.com/about#policy",
     },
     publisher: {
       "@type": "Organization",
@@ -186,6 +186,11 @@ export default async function ArticleDetailPage(
           <p className="text-sm text-foreground-muted flex flex-wrap gap-x-3">
             {published && <span>公開日: <time dateTime={article.published_at ?? article.created_at}>{published}</time></span>}
             {updated && <span>更新日: <time dateTime={article.updated_at!}>{updated}</time></span>}
+            <span>
+              作成: オレのコスメ編集部（
+              <Link href="/about#policy" className="underline underline-offset-2 hover:text-foreground">編集方針</Link>
+              ）
+            </span>
           </p>
         </header>
 

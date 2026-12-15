@@ -28,7 +28,7 @@ const footerLinks = [
       { label: "お問い合わせ", href: "/contact" },
       { label: "利用規約", href: "/terms" },
       { label: "プライバシーポリシー", href: "/privacy" },
-      { label: "運営者情報", href: "/about" },
+      { label: "運営者情報・編集方針", href: "/about" },
     ],
   },
 ];
