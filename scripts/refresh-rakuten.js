@@ -12,6 +12,7 @@
 //    その店舗内を検索して商品URLが完全一致したものだけを更新する。
 //  - 価格が前回から ±50% を超えて変わる場合は、容量違い・セット品の可能性があるので価格は更新しない。
 //  - API で見つからず、商品ページも 404 の商品は楽天リンクを外す（サイトは楽天検索リンクにフォールバック）。
+//  - 見つかった商品は、変化がなくても product_price_history に1日1行記録する（価格の推移用）。
 //  - discover モード: ブランド名と商品名の全トークンが商品タイトルに含まれ、
 //    セット・まとめ買いではない候補のうち、レビュー件数が最多のものだけを採用する。
 //
@@ -135,6 +136,20 @@ async function refreshTracked(products) {
         rakuten_rating: item.reviewAverage,
         rakuten_review_count: item.reviewCount,
       };
+      // 価格の推移用に、変化がなくても毎回記録する（同じ日に2回動いたら上書き）
+      if (COMMIT) {
+        const { error: histError } = await supabase.from("product_price_history").upsert(
+          {
+            product_id: p.id,
+            recorded_on: new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Tokyo" }),
+            price: next.price,
+            rakuten_rating: next.rakuten_rating,
+            rakuten_review_count: next.rakuten_review_count,
+          },
+          { onConflict: "product_id,recorded_on" }
+        );
+        if (histError) console.log(`  価格の記録に失敗: ${histError.message}`);
+      }
       const changed =
         next.price !== p.price ||
         next.rakuten_rating !== p.rakuten_rating ||

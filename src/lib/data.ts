@@ -265,6 +265,8 @@ export const getArticles = unstable_cache(
       .from("articles")
       .select("*")
       .not("published_at", "is", null)
+      // 検索に載せない記事（indexed=false）は一覧・関連リンクにも出さない。ページ自体は getArticleBySlug で開ける
+      .eq("indexed", true)
       .order("published_at", { ascending: false });
     return (data as Article[]) ?? [];
   },

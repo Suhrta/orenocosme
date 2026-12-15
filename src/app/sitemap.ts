@@ -19,7 +19,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     supabase
       .from("articles")
       .select("slug, published_at")
-      .not("published_at", "is", null),
+      .not("published_at", "is", null)
+      .eq("indexed", true),
   ]);
 
   const staticPages: MetadataRoute.Sitemap = [

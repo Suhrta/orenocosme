@@ -78,4 +78,5 @@ export type Article = {
   seo_title?: string | null;
   meta_description?: string | null;
   updated_at?: string | null;
+  indexed?: boolean;
 };

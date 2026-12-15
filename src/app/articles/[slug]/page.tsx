@@ -44,6 +44,8 @@ export async function generateMetadata(
   return {
     title,
     description,
+    // 検索に載せない記事（AI 量産記事の整理で外したもの）
+    ...(article.indexed === false && { robots: { index: false, follow: true } }),
     alternates: {
       canonical: `https://oreno-cosme.com/articles/${article.slug}`,
     },
