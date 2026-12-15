@@ -114,4 +114,9 @@ async function main() {
   console.log(`\nDone: ${successCount} updated, ${errorCount} errors.`);
 }
 
-main();
+// 他のスクリプト（add-approved-products.js）から generateReview だけ使えるようにする
+if (require.main === module) {
+  main();
+}
+
+module.exports = { generateReview };

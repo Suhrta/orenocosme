@@ -1,0 +1,50 @@
+name: Discover new products
+
+# 楽天で口コミの多い「サイトにまだない商品」を探し、AI でふるい分けて候補の Issue を作る。
+# Issue でチェックして閉じると add-approved-products.yml が商品を追加する。
+# 費用: AI 判定のみ（Web検索なし）で毎週 $0.1 前後。
+on:
+  schedule:
+    - cron: '0 0 * * 6'  # 毎週土曜 9:00 JST
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - run: npm ci
+
+      - name: Find candidates
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
+          RAKUTEN_ACCESS_KEY: ${{ secrets.RAKUTEN_ACCESS_KEY }}
+          RAKUTEN_AFFILIATE_ID: ${{ secrets.RAKUTEN_AFFILIATE_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/discover-products.js --commit --issue-file "$RUNNER_TEMP/issue.md"
+
+      - name: Open issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -s "$RUNNER_TEMP/issue.md" ]; then
+            echo "新しい候補はありません"
+            exit 0
+          fi
+          gh label create product-candidates --color 0E8A16 --description "新商品の候補（チェックして閉じると追加）" --force
+          gh issue create \
+            --title "新商品の候補（$(TZ=Asia/Tokyo date +%Y/%m/%d)）" \
+            --label product-candidates \
+            --body-file "$RUNNER_TEMP/issue.md"

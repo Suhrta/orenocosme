@@ -48,7 +48,7 @@ function normalize(it) {
   };
 }
 
-async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode, shopCode } = {}) {
+async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode, shopCode, page } = {}) {
   const appId = process.env.RAKUTEN_APP_ID;
   const accessKey = process.env.RAKUTEN_ACCESS_KEY;
   const affId = process.env.RAKUTEN_AFFILIATE_ID;
@@ -64,6 +64,7 @@ async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode
   else u.searchParams.set("keyword", keyword);
   if (shopCode) u.searchParams.set("shopCode", shopCode);
   u.searchParams.set("hits", String(hits));
+  if (page) u.searchParams.set("page", String(page));
   u.searchParams.set("format", "json");
   if (!itemCode) u.searchParams.set("sort", sort);
 
