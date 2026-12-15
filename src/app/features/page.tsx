@@ -26,12 +26,9 @@ export default function FeaturesIndexPage() {
               href={`/features/${f.slug}`}
               className="block border border-border rounded-lg p-6 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
             >
-              <div className="flex items-center gap-2 mb-3">
-                <span className="text-3xl" aria-hidden>{f.emoji}</span>
-                {f.badge && (
-                  <span className="text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">{f.badge}</span>
-                )}
-              </div>
+              {f.badge && (
+                <span className="inline-block mb-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">{f.badge}</span>
+              )}
               <h2 className="text-base font-bold text-foreground mb-2">{f.shortTitle}</h2>
               <p className="text-sm text-foreground-muted line-clamp-2">{f.description}</p>
             </Link>

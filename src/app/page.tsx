@@ -200,8 +200,8 @@ export default async function Home() {
                     {f.badge}
                   </span>
                 )}
-                <span className="text-2xl" aria-hidden>{f.emoji}</span>
-                <span className="text-sm font-bold leading-snug">{f.shortTitle}</span>
+                <span className={`text-sm font-bold leading-snug ${f.badge ? "pr-12" : ""}`}>{f.shortTitle}</span>
+                <span className="text-xs text-foreground-muted group-hover:text-white/80 line-clamp-2">{f.description}</span>
               </Link>
             ))}
           </div>

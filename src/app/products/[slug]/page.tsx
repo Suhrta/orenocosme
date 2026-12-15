@@ -32,9 +32,11 @@ export async function generateMetadata(
 
   const brandName = product.brands?.name;
   const categoryName = product.categories?.name;
-  const title = `${brandName ? brandName + " " : ""}${product.name}の口コミ・評判${categoryName ? `｜${categoryName}` : ""}【2026年】`;
+  const title =
+    product.seo_title ||
+    `${brandName ? brandName + " " : ""}${product.name}の口コミ・評判${categoryName ? `｜${categoryName}` : ""}【2026年】`;
   const pros = product.ai_review_pros?.slice(0, 2).join("、");
-  const description = `${brandName ? brandName + "の" : ""}${product.name}の口コミ・評判をAI分析。${pros ? `${pros}など、` : ""}メリット・デメリット・価格・Amazon評価をまとめました。`;
+  const description = product.meta_description || `${brandName ? brandName + "の" : ""}${product.name}の口コミ・評判をAI分析。${pros ? `${pros}など、` : ""}メリット・デメリット・価格・Amazon評価をまとめました。`;
 
   return {
     title,
@@ -436,7 +438,6 @@ export default async function ProductDetailPage(
                   href={`/features/${f.slug}`}
                   className="flex items-center gap-2 border border-border rounded-lg p-3 bg-white hover:shadow-md transition-all"
                 >
-                  <span className="text-xl" aria-hidden>{f.emoji}</span>
                   <span className="text-sm font-bold text-foreground leading-snug">{f.shortTitle}</span>
                 </Link>
               ))}

@@ -7,8 +7,8 @@ export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const brands = await getBrands();
   return {
-    title: `メンズコスメブランド一覧【全${brands.length}ブランド】特徴・口コミ・商品を比較【2026年】`,
-    description: `バルクオム・NULL・ORBIS Mr.・無印良品・資生堂など人気メンズコスメブランド全${brands.length}社の特徴・価格帯・商品ラインナップを一覧で比較。口コミ評価から自分に合うブランドが見つかる。`,
+    title: `メンズコスメブランド一覧｜男性化粧品の人気${brands.length}社を比較【2026年】`,
+    description: `メンズ化粧品・男性用スキンケアの人気ブランド全${brands.length}社を一覧で紹介。バルクオム、NULL、ORBIS Mr.、無印良品、SHISEIDO MEN、Aesopまで、プチプラからデパコスまでの価格帯・特徴・口コミ評価を比較できます。`,
     alternates: { canonical: "/brands" },
   };
 }

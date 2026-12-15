@@ -94,14 +94,11 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
             <span className="mx-1.5">/</span>
             <Link href="/features" className="hover:text-foreground">特集</Link>
           </nav>
-          <div className="flex items-center gap-2 mb-3">
-            <span className="text-3xl" aria-hidden>{feature.emoji}</span>
-            {feature.badge && (
-              <span className="text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">
-                {feature.badge}
-              </span>
-            )}
-          </div>
+          {feature.badge && (
+            <span className="inline-block mb-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">
+              {feature.badge}
+            </span>
+          )}
           <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-4">
             {feature.title}
           </h1>
@@ -248,7 +245,6 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
                 href={`/features/${f.slug}`}
                 className="flex items-center gap-3 bg-white border border-border rounded-lg p-4 hover:shadow-md transition-all"
               >
-                <span className="text-2xl" aria-hidden>{f.emoji}</span>
                 <span className="text-sm font-bold text-foreground">{f.shortTitle}</span>
               </Link>
             ))}

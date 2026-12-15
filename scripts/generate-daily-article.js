@@ -59,6 +59,7 @@ function buildPrompt(title, productsJson) {
 - 今年は${CURRENT_YEAR}年です。本文で年に触れる場合は${CURRENT_YEAR}年を基準にする
 - 1,500〜2,000文字
 - マークダウン形式（h2, h3, リスト、太字を使用）
+- 絵文字（💡✅🥇👉✨ など）は一切使わない。見出しや箇条書きの頭にも付けない
 - フレンドリーで読みやすい口調
 - 薬機法に注意（「治る」「効果がある」は使わない。「期待できる」「ケアできる」を使う）
 - 具体的な商品名を自然に紹介する
@@ -79,7 +80,10 @@ ${productsJson}
 function parseResponse(text) {
   const articleMatch = text.match(/---ARTICLE---\s*([\s\S]*?)\s*---PRODUCTS---/);
   const productsMatch = text.match(/---PRODUCTS---\s*(\[[\s\S]*?\])/);
-  const body = articleMatch ? articleMatch[1].trim() : text.trim();
+  // 指示しても絵文字が混ざることがあるので保存前に除去する（★☆ は評価表示なので残す）
+  const body = (articleMatch ? articleMatch[1] : text)
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{2604}\u{2607}-\u{27BF}\u{2B50}]\uFE0F?[ \u3000]?/gu, "")
+    .trim();
   let productSlugs = [];
   if (productsMatch) {
     try {

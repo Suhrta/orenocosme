@@ -26,22 +26,28 @@ export async function generateMetadata(
   const article = await getArticleBySlug(slug);
   if (!article) return {};
 
-  const description = article.body
-    ? article.body
-        .replace(/[#*\-\[\]()>]/g, "")
-        .replace(/\n+/g, " ")
-        .slice(0, 120)
-    : "";
+  const title = article.seo_title || article.title;
+  // 説明文が未指定なら、本文の最初の段落（見出し・区切り線・表を除く）から作る
+  const description =
+    article.meta_description ||
+    (article.body ?? "")
+      .split("\n")
+      .map((l) => l.trim())
+      .filter((l) => l && !/^(#|---|\||!\[)/.test(l))
+      .join(" ")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      .replace(/[*_`>]/g, "")
+      .slice(0, 120);
 
   return {
-    title: article.title,
+    title,
     description,
     alternates: {
       canonical: `https://oreno-cosme.com/articles/${article.slug}`,
     },
     openGraph: {
       type: "article",
-      title: `${article.title} | オレのコスメ`,
+      title: `${title} | オレのコスメ`,
       description,
     },
   };
@@ -260,7 +266,6 @@ export default async function ArticleDetailPage(
                   href={`/features/${f.slug}`}
                   className="flex items-center gap-2 border border-border rounded-lg p-3 bg-white hover:shadow-md transition-all"
                 >
-                  <span className="text-xl" aria-hidden>{f.emoji}</span>
                   <span className="text-sm font-bold text-foreground leading-snug">{f.shortTitle}</span>
                 </Link>
               ))}
