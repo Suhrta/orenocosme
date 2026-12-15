@@ -146,7 +146,8 @@ async function main() {
         console.log(`  ブランド追加: ${c.brand_name} — ${info.description}`);
       }
 
-      // 画像（リポジトリに保存。ワークフローがコミットする）
+      // 画像（候補探しの時点で AI が選んだ1枚。使える画像が無ければ null で、画像なしで追加する）
+      // リポジトリに保存し、ワークフローがコミットする
       let imagePath = null;
       if (c.image_url) {
         const rel = `/images/products/${category.slug}/${slug}.jpg`;

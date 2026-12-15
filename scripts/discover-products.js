@@ -7,7 +7,8 @@
 //   3. 残りを Claude（Web検索なし）で判定: 顔用スキンケアか / ブランド・正式な商品名・容量 / セットやサンプルでないか
 //      （男女兼用は OK。女性専用をうたう商品・ヘアやボディ用品・お試しサイズ・まとめ買いは除外）
 //   4. 対象外も含めて product_candidates に記録（同じ商品を毎週判定し直さない）
-//   5. 承認待ちの候補を Markdown にして出力（--issue-file で指定したファイルへ）
+//   5. 承認待ちの候補ごとに、楽天の画像（最大3枚）から載せてよい1枚を AI で選ぶ（image-check.js）
+//   6. 承認待ちの候補を Markdown にして出力（--issue-file で指定したファイルへ）
 //
 // 使い方:
 //   node scripts/discover-products.js                          # ドライラン（判定はするが DB に書かない）
@@ -21,6 +22,7 @@ const fs = require("node:fs");
 const Anthropic = require("@anthropic-ai/sdk").default;
 const { createClient } = require("@supabase/supabase-js");
 const { searchItems } = require("./rakuten-client");
+const { pickImage } = require("./image-check");
 
 const COMMIT = process.argv.includes("--commit");
 const issueFileArg = process.argv.indexOf("--issue-file");
@@ -138,6 +140,7 @@ function issueMarkdown(candidates, categories) {
     "",
     "**使い方**: 追加したい商品にチェックを入れて、このIssueを閉じてください。自動で商品ページが作られます。",
     "チェックしなかった候補は「不採用」として記録し、今後は提案しません。",
+    "画像は、人物・順位や受賞のバッジ・販促バナーが写っていないものをAIが選んでいます。使える画像がない商品は「（画像なし）」で、画像なしのまま追加されます。",
     "",
     `**費用の目安**: チェック1件につき約$0.25（口コミのWeb検索とメリット・デメリットの作成）。新しいブランドは1つにつき＋約$0.25（ブランド紹介文の作成）。この一覧には新しいブランドが${newBrands}あります。`,
     "",
@@ -150,7 +153,8 @@ function issueMarkdown(candidates, categories) {
       const rating = c.review_average != null ? `★${c.review_average}` : "★-";
       lines.push(
         `- [ ] **${c.brand_name} ${c.product_name}**${c.is_new_brand ? "（新ブランド）" : ""}` +
-          `${c.volume ? ` ${c.volume}` : ""} / ¥${(c.price ?? 0).toLocaleString()} / ${rating}（${(c.review_count ?? 0).toLocaleString()}件） / [楽天で見る](${itemKey(c.item_url) ? `https://item.rakuten.co.jp/${itemKey(c.item_url)}/` : c.item_url}) <!-- cand:${c.product_slug} -->`
+          `${c.volume ? ` ${c.volume}` : ""}${c.image_url ? "" : "（画像なし）"} / ¥${(c.price ?? 0).toLocaleString()} / ${rating}（${(c.review_count ?? 0).toLocaleString()}件） / [楽天で見る](${itemKey(c.item_url) ? `https://item.rakuten.co.jp/${itemKey(c.item_url)}/` : c.item_url}) <!-- cand:${c.product_slug} -->` +
+          (c.image_url ? `\n  <img src="${c.image_url.replace(/\?_ex=\d+x\d+$/, "?_ex=128x128")}" width="64" alt="">` : "")
       );
     }
     lines.push("");
@@ -248,6 +252,7 @@ async function main() {
           review_average: it.reviewAverage,
           review_count: it.reviewCount,
           image_url: it.imageUrl,
+          image_urls: it.imageUrls?.length ? it.imageUrls : it.imageUrl ? [it.imageUrl] : [],
           affiliate_url: it.affiliateUrl,
           category_slug: ok ? r.category_slug : null,
           brand_name: ok ? r.brand_name : null,
@@ -282,6 +287,20 @@ async function main() {
   const overflow = new Set(pending.slice(MAX_CANDIDATES).map((r) => r.item_url));
   const toSave = rows.filter((r) => !overflow.has(r.item_url));
   const candidates = pending.slice(0, MAX_CANDIDATES);
+
+  // 4. 候補だけ画像を選ぶ（人物・順位バッジ・販促バナーの画像は使わない）
+  for (const c of candidates) {
+    try {
+      const r = await pickImage(c.image_urls, `${c.brand_name} ${c.product_name}`);
+      totalCost += r.cost;
+      c.image_url = r.index != null ? c.image_urls[r.index] : null;
+      c.image_note = r.index != null ? null : `使える画像なし（${r.reasons.join(" / ")}）`;
+    } catch (e) {
+      c.image_url = null;
+      c.image_note = `画像の判定に失敗: ${e.message}`;
+    }
+  }
+  for (const r of toSave) delete r.image_urls;
 
   console.log(`判定: 候補 ${candidates.length} 件 / 対象外 ${rows.filter((r) => r.status === "excluded").length} 件 / 来週以降に回す ${overflow.size} 件`);
   console.log(`AI 判定の費用: $${totalCost.toFixed(3)}`);

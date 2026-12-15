@@ -43,6 +43,11 @@ function normalize(it) {
     shopName: it.shopName,
     // サムネイルを ~500px に拡大（_ex=WxH をCDNが解釈する）
     imageUrl: img ? img.replace(/\?_ex=\d+x\d+$/, "?_ex=500x500") : null,
+    // 楽天の画像は最大3枚。広告画像が多いので image-check.js で使える1枚を選ぶ
+    imageUrls: (it.mediumImageUrls ?? [])
+      .map((x) => x?.imageUrl)
+      .filter(Boolean)
+      .map((u) => u.replace(/\?_ex=\d+x\d+$/, "?_ex=500x500")),
     itemUrl: it.itemUrl || null,
     affiliateUrl: it.affiliateUrl || it.itemUrl || null,
   };
