@@ -4,6 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getRankedProducts } from "@/lib/data";
 import { effectiveRating } from "@/lib/types";
+import { SKIN_TYPES, SKIN_TYPE_KEYS, tagInfo } from "@/lib/tags";
+import { formatDate, parseVolume, unitPrice } from "@/lib/format";
+import { ComparisonTable, type ComparisonRow } from "@/components/ComparisonTable";
 
 export const revalidate = 3600;
 
@@ -45,6 +48,34 @@ export default async function CategoryRankingPage(
 
   const allCategories = await getCategories();
   const otherCategories = allCategories.filter((c) => c.slug !== slug);
+
+  const rows: ComparisonRow[] = products.map((p, i) => {
+    const { rating, count } = effectiveRating(p);
+    const v = parseVolume(p.volume);
+    return {
+      rank: i + 1,
+      slug: p.slug,
+      name: p.name,
+      brand: p.brands?.name ?? null,
+      price: p.price,
+      unitPrice: unitPrice(p.price, p.volume),
+      unitPriceValue: v && p.price != null ? p.price / v.amount : null,
+      rating,
+      count,
+      skinTypes: p.skin_types ?? [],
+      suited: [...(p.skin_types ?? []), ...(p.concerns ?? [])]
+        .map((k) => tagInfo(k)?.short)
+        .filter((x): x is string => Boolean(x))
+        .slice(0, 3),
+    };
+  });
+  // 絞り込みの選択肢は、このカテゴリに該当商品がある肌質だけ
+  const skinOptions = SKIN_TYPE_KEYS.filter((k) => products.some((p) => p.skin_types?.includes(k))).map(
+    (k) => ({ key: k, label: SKIN_TYPES[k].short })
+  );
+  const lastUpdated = formatDate(
+    products.map((p) => p.updated_at ?? "").sort().at(-1) || null
+  );
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -101,6 +132,9 @@ export default async function CategoryRankingPage(
             各商品のメリット・デメリットはAIが口コミを分析して要約しています。
             価格や評価を比較して、自分に合う{category.name}を見つけてください。
           </p>
+          {lastUpdated && (
+            <p className="text-xs text-foreground-muted mt-3">価格・評価の最終更新: {lastUpdated}</p>
+          )}
         </div>
       </section>
 
@@ -134,6 +168,17 @@ export default async function CategoryRankingPage(
               <p className="text-foreground-muted">データ集計中です</p>
             </div>
           ) : (
+            <>
+            <section aria-labelledby="compare-table" className="mb-12">
+              <h2 id="compare-table" className="text-lg font-bold text-foreground mb-3">
+                {category.name}の比較表
+              </h2>
+              <ComparisonTable rows={rows} skinOptions={skinOptions} />
+              <p className="text-[11px] text-foreground-muted mt-2">
+                ※ 価格は参考価格です。「容量あたり」は参考価格を内容量で割った目安です。
+              </p>
+            </section>
+            <h2 className="text-lg font-bold text-foreground mb-4">ランキング詳細</h2>
             <div className="space-y-4">
               {products.map((product, index) => {
                 const rank = index + 1;
@@ -235,6 +280,7 @@ export default async function CategoryRankingPage(
                 );
               })}
             </div>
+            </>
           )}
 
           {/* 他カテゴリ導線 */}

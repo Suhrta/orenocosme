@@ -69,6 +69,21 @@ export function findMentionedProducts(
     .map((m) => m.product);
 }
 
+/**
+ * テキスト中で言及されている商品を、最初に登場した順に返す。
+ * ランキング記事では登場順＝紹介順（1位→2位…）になるため、記事冒頭のまとめに使う。
+ */
+export function findMentionedProductsInOrder(
+  text: string,
+  products: ProductWithRelations[]
+): ProductWithRelations[] {
+  return buildMatchers(products)
+    .map((m) => ({ product: m.product, at: text.search(m.re) }))
+    .filter((x) => x.at >= 0)
+    .sort((a, b) => a.at - b.at)
+    .map((x) => x.product);
+}
+
 const MD_LINK = /\[[^\]]*\]\([^)]*\)/g;
 
 /**

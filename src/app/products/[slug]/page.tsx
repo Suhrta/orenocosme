@@ -15,6 +15,7 @@ import { tagInfo } from "@/lib/tags";
 import { getComparePairs } from "@/lib/compare";
 import { effectiveRating } from "@/lib/types";
 import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
+import { formatDate, unitPrice } from "@/lib/format";
 
 export const revalidate = 3600;
 
@@ -226,12 +227,14 @@ export default async function ProductDetailPage(
                   &yen;{product.price.toLocaleString()}
                   {product.volume && (
                     <span className="text-sm font-normal text-foreground-muted ml-2">
-                      ({product.volume})
+                      ({product.volume}
+                      {unitPrice(product.price, product.volume) && ` ・ ${unitPrice(product.price, product.volume)}`})
                     </span>
                   )}
                 </p>
                 <p className="text-xs text-foreground-muted mt-1">
                   ※ 価格は参考価格です。実際の販売価格は各販売サイトでご確認ください。
+                  {formatDate(product.updated_at) && `（価格・評価の更新日: ${formatDate(product.updated_at)}）`}
                 </p>
               </div>
             )}

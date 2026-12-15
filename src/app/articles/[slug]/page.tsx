@@ -8,7 +8,9 @@ import {
   getArticleBySlug,
   getProducts,
 } from "@/lib/data";
-import { autoLinkProducts, findMentionedProducts } from "@/lib/linking";
+import { autoLinkProducts, findMentionedProducts, findMentionedProductsInOrder } from "@/lib/linking";
+import { ArticleSummary } from "@/components/ArticleSummary";
+import { formatDate, isDifferentDay } from "@/lib/format";
 import { features, resolveSection } from "@/lib/features";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -71,7 +73,23 @@ export default async function ArticleDetailPage(
   if (!article) notFound();
 
   const [allProducts, allArticles] = await Promise.all([getProducts(), getArticles()]);
-  const body = autoLinkProducts(article.body ?? "", allProducts);
+  // 本文先頭の「# タイトル」はページの h1 と重複するので外す
+  const body = autoLinkProducts((article.body ?? "").replace(/^\s*#\s+[^\n]*\n+/, ""), allProducts);
+  const summaryProducts = findMentionedProductsInOrder(article.body ?? "", allProducts);
+
+  // 目次: 本文の h2 を拾う。見出しの id は行番号から作る（Markdown 描画時も同じ行番号が取れる）
+  const toc = body
+    .split("\n")
+    .map((line, i) => ({ line: i + 1, m: line.match(/^##\s+(.+?)\s*$/) }))
+    .filter((x) => x.m)
+    .map((x) => ({
+      id: `sec-${x.line}`,
+      text: x.m![1].replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_`]/g, ""),
+    }));
+  const published = formatDate(article.published_at ?? article.created_at);
+  const updated = isDifferentDay(article.updated_at, article.published_at ?? article.created_at)
+    ? formatDate(article.updated_at)
+    : null;
 
   // 関連商品: 生成時に指定されたもの＋本文で言及されたもの（最大8件）
   const relatedIds = new Set(article.related_product_ids ?? []);
@@ -99,7 +117,7 @@ export default async function ArticleDetailPage(
     "@type": "Article",
     headline: article.title,
     datePublished: article.published_at,
-    dateModified: article.published_at ?? article.created_at,
+    dateModified: article.updated_at ?? article.published_at ?? article.created_at,
     mainEntityOfPage: articleUrl,
     image: "https://oreno-cosme.com/images/hero-bg.png",
     author: {
@@ -165,19 +183,38 @@ export default async function ArticleDetailPage(
           <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-3 font-brush">
             {article.title}
           </h1>
-          {article.published_at && (
-            <time className="text-sm text-foreground-muted">
-              {new Date(article.published_at).toLocaleDateString("ja-JP")}
-            </time>
-          )}
+          <p className="text-sm text-foreground-muted flex flex-wrap gap-x-3">
+            {published && <span>公開日: <time dateTime={article.published_at ?? article.created_at}>{published}</time></span>}
+            {updated && <span>更新日: <time dateTime={article.updated_at!}>{updated}</time></span>}
+          </p>
         </header>
+
+        <ArticleSummary products={summaryProducts} />
+
+        {toc.length >= 3 && (
+          <nav aria-labelledby="toc-heading" className="mb-10 bg-background-secondary rounded-lg p-4 sm:p-5">
+            <h2 id="toc-heading" className="text-sm font-bold text-foreground mb-2">目次</h2>
+            <ol className="space-y-1.5 list-decimal ml-5">
+              {toc.map((t) => (
+                <li key={t.id} className="text-sm">
+                  <a href={`#${t.id}`} className="text-foreground-muted hover:text-foreground hover:underline underline-offset-2">
+                    {t.text}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )}
 
         <div className="prose-custom">
           <Markdown
             remarkPlugins={[remarkGfm]}
             components={{
-              h2: ({ children }) => (
-                <h2 className="text-xl font-bold text-foreground mt-10 mb-4 font-brush">
+              h2: ({ children, node }) => (
+                <h2
+                  id={node?.position ? `sec-${node.position.start.line}` : undefined}
+                  className="text-xl font-bold text-foreground mt-10 mb-4 font-brush scroll-mt-24"
+                >
                   {children}
                 </h2>
               ),

@@ -4,6 +4,7 @@ import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 import { Header } from "@/components/Header";
+import { PrNotice } from "@/components/PrNotice";
 import { Footer } from "@/components/Footer";
 import { AffiliateClickTracker } from "@/components/AffiliateClickTracker";
 
@@ -69,6 +70,7 @@ export default function RootLayout({
       </head>
       <body className="min-h-screen flex flex-col font-sans">
         <Header />
+        <PrNotice />
         <main className="flex-1">{children}</main>
         <Footer />
         <Analytics />

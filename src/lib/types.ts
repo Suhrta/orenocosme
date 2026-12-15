@@ -36,6 +36,7 @@ export type Product = {
   rakuten_review_count: number | null;
   skin_types: string[];
   concerns: string[];
+  updated_at?: string | null;
   seo_title?: string | null;
   meta_description?: string | null;
   created_at: string;
@@ -76,4 +77,5 @@ export type Article = {
   created_at: string;
   seo_title?: string | null;
   meta_description?: string | null;
+  updated_at?: string | null;
 };

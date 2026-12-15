@@ -63,7 +63,7 @@ export default function AboutPage() {
           </p>
         </div>
 
-        <div className="mt-10">
+        <div className="mt-10 scroll-mt-24" id="affiliate">
           <h2 className="text-lg font-bold text-foreground mb-3">
             アフィリエイトについて
           </h2>
