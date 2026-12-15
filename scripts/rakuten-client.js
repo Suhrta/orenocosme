@@ -2,14 +2,17 @@
 //
 // 重要な注意点（2026年の仕様変更で判明）:
 //  - 新エンドポイント openapi.rakuten.co.jp/ichibams/... を使う（旧 app.rakuten.co.jp は廃止）
-//  - applicationId(UUID) + accessKey(pk_) をクエリに付与
+//  - applicationId(UUID) はクエリ、accessKey(pk_) は accessKey ヘッダーで渡す
 //  - 許可ドメイン判定は **Origin ヘッダー** で行われる（Referer ではない）。
 //    Node の fetch は Origin を禁止ヘッダーとして落とすため、node:https を使う必要がある。
 const https = require("node:https");
 const fs = require("node:fs");
 
 const ENDPOINT =
-  "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20220601";
+  "https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701";
+// ↑ 版（末尾の日付）は楽天側で定期的に廃止される。旧版を呼ぶと
+//   400 wrong_parameter "API Configuration not found" が返る（20220601 は 2026年に廃止済み）。
+//   同じエラーが出たら https://webservice.rakuten.co.jp/documentation で最新版を確認すること。
 const ORIGIN = process.env.RAKUTEN_ORIGIN || "https://oreno-cosme.com";
 const UA = "Mozilla/5.0 (orenocosme rakuten importer)";
 
@@ -34,16 +37,18 @@ function normalize(it) {
     itemCode: it.itemCode,
     name: it.itemName,
     price: it.itemPrice ?? null,
-    reviewAverage: it.reviewAverage ? Number(it.reviewAverage) : null,
+    // 新版APIは 4.83 のように小数2桁で返すが、サイトの表示に合わせて小数1桁に丸める
+    reviewAverage: it.reviewAverage ? Math.round(Number(it.reviewAverage) * 10) / 10 : null,
     reviewCount: it.reviewCount ?? null,
     shopName: it.shopName,
     // サムネイルを ~500px に拡大（_ex=WxH をCDNが解釈する）
     imageUrl: img ? img.replace(/\?_ex=\d+x\d+$/, "?_ex=500x500") : null,
+    itemUrl: it.itemUrl || null,
     affiliateUrl: it.affiliateUrl || it.itemUrl || null,
   };
 }
 
-async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode } = {}) {
+async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode, shopCode } = {}) {
   const appId = process.env.RAKUTEN_APP_ID;
   const accessKey = process.env.RAKUTEN_ACCESS_KEY;
   const affId = process.env.RAKUTEN_AFFILIATE_ID;
@@ -52,11 +57,12 @@ async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode
   }
   const u = new URL(ENDPOINT);
   u.searchParams.set("applicationId", appId);
-  u.searchParams.set("accessKey", accessKey);
   if (affId) u.searchParams.set("affiliateId", affId);
   // itemCode 指定時は商品を一意に特定できる（keyword は不要）
+  // 注意: itemCode は「shop:数字ID」形式。商品URL中の管理番号（shop/xxxx）とは別物
   if (itemCode) u.searchParams.set("itemCode", itemCode);
   else u.searchParams.set("keyword", keyword);
+  if (shopCode) u.searchParams.set("shopCode", shopCode);
   u.searchParams.set("hits", String(hits));
   u.searchParams.set("format", "json");
   if (!itemCode) u.searchParams.set("sort", sort);
@@ -64,6 +70,8 @@ async function searchItems(keyword, { hits = 10, sort = "-reviewCount", itemCode
   const { status, body } = await httpsGet(u.toString(), {
     Origin: ORIGIN,
     "User-Agent": UA,
+    // accessKey はヘッダで渡す（クエリだと URL ごとログに残るため）
+    accessKey,
   });
   let json;
   try {

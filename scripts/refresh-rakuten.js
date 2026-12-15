@@ -4,18 +4,21 @@
 //   node scripts/refresh-rakuten.js                 # ドライラン（変更内容を表示するだけ）
 //   node scripts/refresh-rakuten.js --commit        # DB を更新
 //   node scripts/refresh-rakuten.js --discover      # 楽天リンク未登録の商品を検索して紐づけ候補を表示
-//   node scripts/refresh-rakuten.js --discover --commit
+//     ※ discover は別商品・容量違い・セット品を拾いやすい。--commit する前に必ず全件を目視確認すること。
+//       （2026-12 の試行では 48 候補中に取り違えが多数あったため反映していない）
 //
 // 方針（誤った商品で上書きしないこと最優先）:
-//  - 通常モード: affiliate_links.rakuten の URL から itemCode（shop:item）を取り出し、
-//    itemCode 指定で検索して完全一致した商品だけを更新する。
+//  - 通常モード: affiliate_links.rakuten の URL から店舗コードと商品管理番号を取り出し、
+//    その店舗内を検索して商品URLが完全一致したものだけを更新する。
 //  - 価格が前回から ±50% を超えて変わる場合は、容量違い・セット品の可能性があるので価格は更新しない。
+//  - API で見つからず、商品ページも 404 の商品は楽天リンクを外す（サイトは楽天検索リンクにフォールバック）。
 //  - discover モード: ブランド名と商品名の全トークンが商品タイトルに含まれ、
 //    セット・まとめ買いではない候補のうち、レビュー件数が最多のものだけを採用する。
 //
 // GitHub Actions（.github/workflows/refresh-products.yml）から週1で通常モードを実行する。
 require("dotenv").config({ path: ".env.local", quiet: true });
 
+const https = require("node:https");
 const { createClient } = require("@supabase/supabase-js");
 const { searchItems } = require("./rakuten-client");
 
@@ -31,11 +34,34 @@ const MAX_PRICE_CHANGE = 0.5;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-function itemCodeFromAffiliateUrl(url) {
+// 保存済みの楽天リンクから「店舗コード」と「商品管理番号」を取り出す。
+// （API の itemCode は shop:数字ID 形式で、URL の管理番号とは別物なので使えない）
+function itemRefFromAffiliateUrl(url) {
   if (!url) return null;
   const m = decodeURIComponent(url).match(/item\.rakuten\.co\.jp\/([^/?#]+)\/([^/?#]+)/);
-  return m ? `${m[1]}:${m[2]}` : null;
+  return m ? { shop: m[1], manage: m[2] } : null;
 }
+
+// 商品ページの HTTP ステータス（リダイレクトは追わない。消えた商品は 404 を返す）
+function pageStatus(url) {
+  return new Promise((resolve) => {
+    const req = https.request(url, { method: "GET", headers: { "User-Agent": "Mozilla/5.0" } }, (res) => {
+      res.resume();
+      resolve(res.statusCode ?? 0);
+    });
+    req.on("error", () => resolve(0));
+    req.setTimeout(15000, () => {
+      req.destroy();
+      resolve(0);
+    });
+    req.end();
+  });
+}
+
+const sameItem = (ref, itemUrl) => {
+  const r = itemRefFromAffiliateUrl(itemUrl);
+  return r != null && r.shop === ref.shop && r.manage === ref.manage;
+};
 
 // 全角→半角・小文字化・空白除去して比較しやすくする
 const norm = (s) =>
@@ -68,17 +94,39 @@ function priceUpdate(oldPrice, newPrice) {
 
 async function refreshTracked(products) {
   const tracked = products
-    .map((p) => ({ p, code: itemCodeFromAffiliateUrl(p.affiliate_links?.rakuten) }))
-    .filter((x) => x.code);
+    .map((p) => ({ p, ref: itemRefFromAffiliateUrl(p.affiliate_links?.rakuten) }))
+    .filter((x) => x.ref);
   console.log(`楽天リンクあり: ${tracked.length} 商品\n`);
 
-  let updated = 0, unchanged = 0, missing = 0, failed = 0;
-  for (const { p, code } of tracked) {
+  let updated = 0, unchanged = 0, missing = 0, failed = 0, removed = 0;
+  for (const { p, ref } of tracked) {
     try {
-      const [item] = await searchItems(null, { itemCode: code, hits: 1 });
-      if (!item || item.itemCode !== code) {
-        console.log(`- ${p.slug}: 楽天で見つからず（販売終了の可能性）`);
-        missing++;
+      const keyword = `${p.brands?.name ?? ""} ${p.name}`.trim();
+      let results = await searchItems(keyword, { shopCode: ref.shop, hits: 30 });
+      let item = results.find((r) => sameItem(ref, r.itemUrl));
+      if (!item) {
+        // 店舗の商品名にブランド名が入っていないことがあるので、商品名だけでも探す
+        await sleep(RATE_LIMIT_MS);
+        results = await searchItems(p.name, { shopCode: ref.shop, hits: 30 });
+        item = results.find((r) => sameItem(ref, r.itemUrl));
+      }
+      if (!item) {
+        // API で見つからない＝商品ページが消えたとは限らないので、実際にページを開いて確かめる。
+        // 404 なら販売終了。リンクを外すとサイト側は楽天検索のアフィリエイトリンクに切り替わる。
+        const status = await pageStatus(`https://item.rakuten.co.jp/${ref.shop}/${ref.manage}/`);
+        if (status === 404) {
+          console.log(`x ${p.slug}: 商品ページが404（販売終了）→ 楽天リンクを外して検索リンクに切り替え`);
+          if (COMMIT) {
+            const links = { ...(p.affiliate_links ?? {}) };
+            delete links.rakuten;
+            const { error } = await supabase.from("products").update({ affiliate_links: links }).eq("id", p.id);
+            if (error) throw error;
+          }
+          removed++;
+        } else {
+          console.log(`- ${p.slug}: API では見つからないが商品ページは存在 (HTTP ${status})。リンクはそのまま`);
+          missing++;
+        }
         continue;
       }
       const { price, note } = priceUpdate(p.price, item.price);
@@ -111,13 +159,13 @@ async function refreshTracked(products) {
     }
   }
   console.log(
-    `\n${COMMIT ? "更新" : "更新予定"}: ${updated} / 変化なし: ${unchanged} / 見つからず: ${missing} / 失敗: ${failed}`
+    `\n${COMMIT ? "更新" : "更新予定"}: ${updated} / 変化なし: ${unchanged} / リンク切れ${COMMIT ? "解除" : "解除予定"}: ${removed} / API未検出: ${missing} / 失敗: ${failed}`
   );
   return { failed, ok: updated + unchanged };
 }
 
 async function discover(products) {
-  const untracked = products.filter((p) => !itemCodeFromAffiliateUrl(p.affiliate_links?.rakuten));
+  const untracked = products.filter((p) => !itemRefFromAffiliateUrl(p.affiliate_links?.rakuten));
   console.log(`楽天リンクなし: ${untracked.length} 商品を検索\n`);
 
   let matched = 0, none = 0;
@@ -135,7 +183,7 @@ async function discover(products) {
       }
       const { price, note } = priceUpdate(p.price, best.price);
       console.log(
-        `+ ${p.slug}\n    → ${best.name.slice(0, 70)}\n    ¥${best.price} ★${best.reviewAverage} (${best.reviewCount}件) [${best.itemCode}]${note}`
+        `+ ${p.slug}\n    → ${best.name.slice(0, 70)}\n    ¥${best.price} ★${best.reviewAverage} (${best.reviewCount}件)${note}`
       );
       if (COMMIT) {
         const { error } = await supabase
