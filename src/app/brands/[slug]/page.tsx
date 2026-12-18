@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
+import { brandStat, priceRange } from "@/lib/brandStats";
 import {
   getBrands,
   getBrandBySlug,
@@ -48,11 +49,7 @@ export default async function BrandDetailPage(
   const allBrands = await getBrands();
   const otherBrands = allBrands.filter((b) => b.slug !== slug).slice(0, 12);
 
-  // レビュー件数が最も多い商品を代表として評価の目安に
-  const ratedProducts = products.filter((p) => p.amazon_rating != null);
-  const topRated = [...ratedProducts].sort(
-    (a, b) => (b.amazon_review_count ?? 0) - (a.amazon_review_count ?? 0)
-  )[0];
+  const stat = brandStat(brand, products);
 
   const itemListJsonLd = {
     "@context": "https://schema.org",
@@ -124,19 +121,38 @@ export default async function BrandDetailPage(
               <>
                 {" "}
                 当サイトでは{brand.name}の{products.length}商品を掲載し、Amazon・楽天の口コミをAIが分析してメリット・デメリットを要約しています。
-                {topRated?.amazon_rating != null && (
-                  <>
-                    {" "}
-                    最も口コミが多い「{topRated.name}」はAmazon評価
-                    {topRated.amazon_rating}
-                    {topRated.amazon_review_count != null &&
-                      `（${topRated.amazon_review_count.toLocaleString()}件）`}
-                    です。
-                  </>
-                )}
               </>
             )}
           </p>
+
+          {products.length > 0 && (
+            <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl text-sm">
+              <div>
+                <dt className="text-xs text-foreground-muted">価格帯</dt>
+                <dd className="font-bold text-foreground mt-0.5">{priceRange(stat)}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-foreground-muted">平均評価（Amazon・楽天）</dt>
+                <dd className="font-bold text-foreground mt-0.5">
+                  {stat.rating != null
+                    ? `★${stat.rating.toFixed(1)}（${stat.reviews.toLocaleString()}件）`
+                    : "口コミが少ないため集計なし"}
+                </dd>
+              </div>
+              {stat.top && (
+                <div>
+                  <dt className="text-xs text-foreground-muted">
+                    {stat.reviews > 0 ? "口コミが多い商品" : "掲載商品"}
+                  </dt>
+                  <dd className="font-bold text-foreground mt-0.5">
+                    <Link href={`/products/${stat.top.slug}`} className="underline underline-offset-2 hover:text-foreground-muted">
+                      {stat.top.name}
+                    </Link>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
 
           {brand.official_url && (
             <a
