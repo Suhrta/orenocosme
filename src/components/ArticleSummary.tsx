@@ -58,20 +58,20 @@ export function ArticleSummary({ products }: { products: ProductWithRelations[] 
                 )}
                 <div className="flex gap-2 mt-1.5">
                   <a
-                    href={buildAmazonUrl({ keyword: fullName, url: p.affiliate_links?.amazon })}
+                    href={buildRakutenUrl({ keyword: fullName, url: p.affiliate_links?.rakuten })}
                     target="_blank"
                     rel="nofollow sponsored noopener"
-                    className="text-[11px] font-bold px-2.5 py-1 rounded bg-foreground text-white hover:bg-foreground/85"
+                    className="text-[11px] font-bold px-2.5 py-1 rounded border border-[#BF0000] bg-[#BF0000] text-white hover:bg-[#A00000]"
                   >
-                    Amazonで見る
+                    楽天で見る
                   </a>
                   <a
-                    href={buildRakutenUrl({ keyword: fullName, url: p.affiliate_links?.rakuten })}
+                    href={buildAmazonUrl({ keyword: fullName, url: p.affiliate_links?.amazon })}
                     target="_blank"
                     rel="nofollow sponsored noopener"
                     className="text-[11px] font-bold px-2.5 py-1 rounded border border-foreground text-foreground hover:bg-background-secondary"
                   >
-                    楽天で見る
+                    Amazonで見る
                   </a>
                 </div>
               </div>

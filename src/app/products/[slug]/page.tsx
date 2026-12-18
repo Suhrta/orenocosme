@@ -332,26 +332,26 @@ export default async function ProductDetailPage(
                 </a>
               )}
               <a
-                href={buildAmazonUrl({
-                  keyword: `${brand?.name ?? ""} ${product.name}`,
-                  url: product.affiliate_links?.amazon,
-                })}
-                target="_blank"
-                rel="sponsored nofollow noopener"
-                className="flex-1 inline-flex items-center justify-center px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm"
-              >
-                Amazonで購入
-              </a>
-              <a
                 href={buildRakutenUrl({
                   keyword: `${brand?.name ?? ""} ${product.name}`,
                   url: product.affiliate_links?.rakuten,
                 })}
                 target="_blank"
                 rel="nofollow sponsored noopener"
-                className="flex-1 inline-flex items-center justify-center px-6 py-3 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors text-sm"
+                className="flex-1 inline-flex items-center justify-center px-6 py-3 bg-[#BF0000] text-white font-medium rounded hover:bg-[#A00000] transition-colors text-sm"
               >
                 楽天市場で購入
+              </a>
+              <a
+                href={buildAmazonUrl({
+                  keyword: `${brand?.name ?? ""} ${product.name}`,
+                  url: product.affiliate_links?.amazon,
+                })}
+                target="_blank"
+                rel="sponsored nofollow noopener"
+                className="flex-1 inline-flex items-center justify-center px-6 py-3 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors text-sm"
+              >
+                Amazonで購入
               </a>
             </div>
 

@@ -272,8 +272,9 @@ export const features: Feature[] = [
       {
         heading: "3,000円以下｜気軽に渡せるプチギフト",
         lead: "職場の同僚やちょっとしたお返しにも使いやすい価格帯。ドラッグストアでは見かけない通販ブランドを選ぶと「わざわざ選んでくれた感」が出ます。",
-        slugs: ["orbis-mr-lotion", "botchan-flower-moisturizer", "bulk-homme-face-wash", "magnifique-milk"],
+        slugs: ["kiehls-ultra-facial-cream", "orbis-mr-lotion", "botchan-flower-moisturizer", "bulk-homme-face-wash", "magnifique-milk"],
         notes: {
+          "kiehls-ultra-facial-cream": "乾燥する冬にぴったりの保湿クリーム。28mLの小さめサイズなら予算内で、性別問わず使える。",
           "orbis-mr-lotion": "口コミ600件超で評価4.4。さっぱりした使い心地で、スキンケア初心者にも渡しやすい。",
           "botchan-flower-moisturizer": "パッケージがおしゃれで、ギフト映えする乳液。",
           "bulk-homme-face-wash": "メンズスキンケアの代表格ブランド。濃密な泡立ちが特徴。",
@@ -295,13 +296,13 @@ export const features: Feature[] = [
       {
         heading: "1万円前後｜特別な人へのデパコスギフト",
         lead: "百貨店ブランドの看板アイテム。自分ではなかなか買わない価格帯だからこそ、ギフトで喜ばれます。",
-        slugs: ["shiseido-men-ultimune", "clinique-men-moisturizing-lotion", "labseries-ez-face-lotion", "aesop-facial-hydrating-cream", "kiehls-ultra-facial-cream"],
+        slugs: ["shiseido-men-ultimune", "clinique-men-moisturizing-lotion", "labseries-ez-face-lotion", "aesop-facial-hydrating-cream", "kiehls-ds-clearly-bright-essence"],
         notes: {
           "shiseido-men-ultimune": "SHISEIDO MENの看板美容液。評価4.7・口コミ180件超。",
           "clinique-men-moisturizing-lotion": "口コミ1,800件超で評価4.7。迷ったらこれ、という定番の保湿ローション。",
           "labseries-ez-face-lotion": "評価4.7。軽い使い心地の乳液。",
           "aesop-facial-hydrating-cream": "ボトルのデザイン性が高く、洗面所に置いてもさまになる。",
-          "kiehls-ultra-facial-cream": "乾燥する冬にぴったりの保湿クリーム。性別問わず使える。",
+          "kiehls-ds-clearly-bright-essence": "楽天の口コミ3,700件超で評価4.8。ベタつきにくい美容液で、性別問わず使える。",
         },
       },
     ],

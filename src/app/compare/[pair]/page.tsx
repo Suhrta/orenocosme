@@ -161,20 +161,20 @@ export default async function ComparePage(props: PageProps<"/compare/[pair]">) {
                     <td key={p.id} className="border border-border px-3 py-3 align-top">
                       <div className="flex flex-col gap-2">
                         <a
-                          href={buildAmazonUrl({ keyword: fullName(p), url: p.affiliate_links?.amazon })}
+                          href={buildRakutenUrl({ keyword: fullName(p), url: p.affiliate_links?.rakuten })}
                           target="_blank"
                           rel="sponsored nofollow noopener"
-                          className="text-center px-3 py-2 bg-foreground text-white text-xs font-medium rounded hover:bg-foreground/90"
+                          className="text-center px-3 py-2 bg-[#BF0000] text-white text-xs font-medium rounded hover:bg-[#A00000]"
                         >
-                          Amazonで見る
+                          楽天で見る
                         </a>
                         <a
-                          href={buildRakutenUrl({ keyword: fullName(p), url: p.affiliate_links?.rakuten })}
+                          href={buildAmazonUrl({ keyword: fullName(p), url: p.affiliate_links?.amazon })}
                           target="_blank"
                           rel="sponsored nofollow noopener"
                           className="text-center px-3 py-2 border border-foreground text-foreground text-xs font-medium rounded hover:bg-foreground hover:text-white"
                         >
-                          楽天で見る
+                          Amazonで見る
                         </a>
                       </div>
                     </td>
