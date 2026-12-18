@@ -13,6 +13,8 @@
 // 使い方:
 //   node scripts/discover-products.js                          # ドライラン（判定はするが DB に書かない）
 //   node scripts/discover-products.js --commit --issue-file out.md
+//   node scripts/discover-products.js --commit --categories serum,bb-cream --issue-file out.md   # カテゴリを絞り、検索語を増やして探す
+//   node scripts/discover-products.js --search-only --categories serum   # 楽天の検索だけ（無料・AI 判定なし）
 //   node scripts/discover-products.js --rebuild-issue --issue-file out.md   # 検索せず、承認待ちの全候補から Issue 本文を作り直す
 //
 // 費用: 判定は Sonnet 4.6（Web検索なし）。新しく見つかった商品 1 件あたり約 $0.002。
@@ -28,6 +30,16 @@ const COMMIT = process.argv.includes("--commit");
 const issueFileArg = process.argv.indexOf("--issue-file");
 const ISSUE_FILE = issueFileArg > 0 ? process.argv[issueFileArg + 1] : null;
 const REBUILD = process.argv.includes("--rebuild-issue");
+const SEARCH_ONLY = process.argv.includes("--search-only");
+const categoriesArg = process.argv.indexOf("--categories");
+const ONLY_CATEGORIES = categoriesArg > 0 ? (process.argv[categoriesArg + 1] ?? "").split(",").filter(Boolean) : null;
+
+// --categories で絞ったときに「メンズ ○○」に加えて使う検索語（商品が少ないカテゴリ用）
+const EXTRA_KEYWORDS = {
+  serum: ["美容液 メンズ 顔", "ナイアシンアミド 美容液", "ビタミンC 美容液", "レチノール 美容液"],
+  "moisturizing-cream": ["フェイスクリーム メンズ", "保湿クリーム 顔", "セラミド クリーム 顔"],
+  "bb-cream": ["メンズ BBクリーム", "メンズ ファンデーション", "メンズ コンシーラー", "メンズ トーンアップ クリーム"],
+};
 
 const MODEL = "claude-sonnet-4-6";
 const PRICE_IN = 3 / 1e6; // $/token
@@ -37,6 +49,8 @@ const PAGES = 2; // カテゴリごとに 30件 × 2ページ
 const MIN_REVIEWS = 30; // 口コミが少ない商品は候補にしない
 const MAX_CANDIDATES = 20; // 1回の Issue に載せる上限（口コミ数の多い順）
 const BATCH = 20;
+// 顔用コスメではないと題名だけでわかる商品。AI 判定に渡さず費用を抑える（記録もしない）
+const NOISE = /帽子|キャップライナー|汗取り|汗止め|白髪|薄毛|ヘアファンデ|シャンプー|トリートメント|ヘアオイル|育毛|ハンドクリーム|ボディクリーム|ボディソープ|サプリ|美顔器/;
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
@@ -75,8 +89,9 @@ function buildPrompt(items, categories, brands, existingByCategory) {
 
 【載せる条件（すべて満たすもの）】
 - 顔用のスキンケア・ベースメイクで、次のどれかに当てはまる: ${catList}
-- 男性向け、または男女どちらでも使える商品（「レディース」「女性用」だけをうたう商品は除外）
-- 1つの商品の通常サイズ（お試し・サンプル・トライアル・ミニサイズ、詰め替え用、まとめ買い（×2、3本セット等）、別商品の組み合わせセットは除外）
+- 男性向け、または男女どちらでも使える商品。性別の記載がない商品は男女兼用とみなして載せる（「メンズ」の記載がないことを除外理由にしない）。「レディース」「女性用」「母・彼女向け」などと女性だけに向けて明記した商品は除外
+- 1つの商品の通常サイズ（お試し・サンプル・トライアル・ミニサイズ、詰め替え用、まとめ買い（×2、3本セット等）、別商品の組み合わせセットは除外）。1つの商品の容量や色を選べるだけのページは単品として扱う
+- 「乳液」「ミルク」とある商品は emulsion にする
 - ヘアケア・ボディケア・メイク落とし・洗顔用ヘアバンドなどの雑貨は除外
 - 既に掲載中の商品と同じものは除外（容量違いも同じ商品とみなす）
 
@@ -199,26 +214,41 @@ async function main() {
     (existingByCategory[cat] ??= []).push(`${p.brands?.name ?? ""} ${p.name}`.trim());
   }
 
+  const unknown = (ONLY_CATEGORIES ?? []).filter((s) => !categories.some((c) => c.slug === s));
+  if (unknown.length || ONLY_CATEGORIES?.length === 0) {
+    throw new Error(`--categories の指定が正しくありません: ${unknown.join(", ") || "（空）"}`);
+  }
+
   // 1. 楽天で検索
   const found = new Map();
-  for (const cat of categories) {
+  const searches = categories
+    .filter((c) => !ONLY_CATEGORIES || ONLY_CATEGORIES.includes(c.slug))
+    .flatMap((cat) =>
+      [`メンズ ${cat.name}`, ...(ONLY_CATEGORIES ? EXTRA_KEYWORDS[cat.slug] ?? [] : [])].map((keyword) => ({ cat, keyword }))
+    );
+  for (const { cat, keyword } of searches) {
     for (let page = 1; page <= PAGES; page++) {
       try {
-        const items = await searchItems(`メンズ ${cat.name}`, { hits: 30, page });
+        const items = await searchItems(keyword, { hits: 30, page });
         for (const it of items) {
           const key = itemKey(it.itemUrl);
           if (!key || knownKeys.has(key) || found.has(key)) continue;
           if ((it.reviewCount ?? 0) < MIN_REVIEWS) continue;
+          if (NOISE.test(it.name)) continue;
           found.set(key, { ...it, searchCategory: cat.name });
         }
       } catch (e) {
-        console.error(`  楽天検索に失敗 (${cat.name} p${page}): ${e.message}`);
+        console.error(`  楽天検索に失敗 (${keyword} p${page}): ${e.message}`);
       }
       await sleep(RATE_LIMIT_MS);
     }
   }
   const items = [...found.values()];
   console.log(`楽天で新たに見つかった商品: ${items.length} 件`);
+  if (SEARCH_ONLY) {
+    for (const it of items) console.log(`[${it.searchCategory}] 口コミ${it.reviewCount} ¥${it.price} ${it.name.slice(0, 70)}`);
+    return;
+  }
   if (!items.length) {
     if (ISSUE_FILE) fs.writeFileSync(ISSUE_FILE, "");
     return;
@@ -235,6 +265,8 @@ async function main() {
       for (const r of results) {
         const it = batch[r.i];
         if (!it) continue;
+        // 絞り込み中に見つかった別カテゴリの商品は記録しない（通常の検索でまた判定する）
+        if (r.include === true && ONLY_CATEGORIES && !ONLY_CATEGORIES.includes(r.category_slug)) continue;
         const ok =
           r.include === true &&
           categories.some((c) => c.slug === r.category_slug) &&
@@ -284,9 +316,15 @@ async function main() {
   }
   // 上限を超えた分は記録せず、来週以降にまた判定する（口コミ数の多い順に出していく）
   const pending = rows.filter((r) => r.status === "pending");
-  const overflow = new Set(pending.slice(MAX_CANDIDATES).map((r) => r.item_url));
+  // カテゴリを絞ったときは、1つのカテゴリに偏らないように上限を均等に割る
+  const perCategory = ONLY_CATEGORIES ? Math.ceil(MAX_CANDIDATES / ONLY_CATEGORIES.length) : MAX_CANDIDATES;
+  const countByCategory = {};
+  const candidates = pending
+    .filter((r) => (countByCategory[r.category_slug] = (countByCategory[r.category_slug] ?? 0) + 1) <= perCategory)
+    .slice(0, ONLY_CATEGORIES ? perCategory * ONLY_CATEGORIES.length : MAX_CANDIDATES);
+  const chosen = new Set(candidates.map((r) => r.item_url));
+  const overflow = new Set(pending.filter((r) => !chosen.has(r.item_url)).map((r) => r.item_url));
   const toSave = rows.filter((r) => !overflow.has(r.item_url));
-  const candidates = pending.slice(0, MAX_CANDIDATES);
 
   // 4. 候補だけ画像を選ぶ（人物・順位バッジ・販促バナーの画像は使わない）
   for (const c of candidates) {
