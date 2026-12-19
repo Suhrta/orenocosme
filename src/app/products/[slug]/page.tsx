@@ -9,6 +9,8 @@ import {
   getRankedProducts,
 } from "@/lib/data";
 import { ProductCard } from "@/components/ProductCard";
+import { ReviewDigestSection } from "@/components/ReviewDigestSection";
+import { reviewDigests } from "@/lib/reviewDigests";
 import { articlesForProduct } from "@/lib/linking";
 import { features, resolveSection } from "@/lib/features";
 import { tagInfo } from "@/lib/tags";
@@ -66,6 +68,7 @@ export default async function ProductDetailPage(
   const brand = product.brands;
   const category = product.categories;
   const { rating, count: ratingCount } = effectiveRating(product);
+  const digest = reviewDigests[product.slug];
 
   const productUrl = `https://oreno-cosme.com/products/${product.slug}`;
 
@@ -320,6 +323,16 @@ export default async function ProductDetailPage(
               </div>
             )}
 
+            {digest && (
+              <div className="bg-background-secondary rounded-lg p-4 mb-6">
+                <p className="text-xs font-bold text-foreground mb-1">口コミの結論</p>
+                <p className="text-sm text-foreground leading-relaxed">{digest.verdict}</p>
+                <a href="#reviews" className="inline-block text-xs text-foreground underline underline-offset-2 mt-2">
+                  口コミの詳しいまとめを見る
+                </a>
+              </div>
+            )}
+
             <div className="flex flex-col sm:flex-row gap-3">
               {product.affiliate_links?.a8 && (
                 <a
@@ -430,6 +443,8 @@ export default async function ProductDetailPage(
             )}
           </div>
         </div>
+
+        {digest && <ReviewDigestSection product={product} digest={digest} products={allProducts} />}
 
         {inFeatures.length > 0 && (
           <section className="mt-12">

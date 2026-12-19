@@ -1,5 +1,6 @@
 import type { Brand, ProductWithRelations } from "./types";
 import { effectiveRating } from "./types";
+import { buildRakutenUrl } from "./affiliate";
 
 // 百貨店のカウンターで扱われるブランド。販路は商品データから分からないので手で管理する。
 const DEPACOS_SLUGS = new Set([
@@ -30,7 +31,7 @@ export type BrandStat = {
   rating: number | null;
   reviews: number;
   categories: string[];
-  top: { slug: string; name: string } | null;
+  top: { slug: string; name: string; rakutenUrl: string } | null;
   tier: BrandTier | null;
 };
 
@@ -65,7 +66,13 @@ export function brandStat(brand: Brand, products: ProductWithRelations[]): Brand
     rating: reviews >= 10 ? Math.round((weighted / reviews) * 10) / 10 : null,
     reviews,
     categories: [...new Set(products.map((p) => p.categories?.name).filter((n): n is string => !!n))],
-    top: top ? { slug: top.slug, name: top.name } : null,
+    top: top
+      ? {
+          slug: top.slug,
+          name: top.name,
+          rakutenUrl: buildRakutenUrl({ keyword: `${brand.name} ${top.name}`, url: top.affiliate_links?.rakuten }),
+        }
+      : null,
     tier: DEPACOS_SLUGS.has(brand.slug)
       ? "depacos"
       : medianPrice == null

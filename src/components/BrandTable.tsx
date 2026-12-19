@@ -88,9 +88,20 @@ export function BrandTable({ rows }: { rows: BrandStat[] }) {
                 </td>
                 <td className="px-3 py-2.5">
                   {r.top ? (
-                    <Link href={`/products/${r.top.slug}`} className="hover:underline underline-offset-2">
-                      {r.top.name}
-                    </Link>
+                    <span className="flex items-center justify-between gap-3">
+                      <Link href={`/products/${r.top.slug}`} className="hover:underline underline-offset-2">
+                        {r.top.name}
+                      </Link>
+                      <a
+                        href={r.top.rakutenUrl}
+                        target="_blank"
+                        rel="nofollow sponsored noopener"
+                        aria-label={`${r.name} ${r.top.name}を楽天で見る`}
+                        className="shrink-0 text-[11px] font-bold px-2.5 py-1 rounded bg-[#BF0000] text-white hover:bg-[#A00000]"
+                      >
+                        楽天で見る
+                      </a>
+                    </span>
                   ) : (
                     "—"
                   )}

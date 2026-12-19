@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { BrandPicks } from "@/components/BrandPicks";
 import { BrandTable } from "@/components/BrandTable";
-import { brandStat } from "@/lib/brandStats";
+import { BRAND_TIERS, brandStat } from "@/lib/brandStats";
 import { getBrands, getProducts } from "@/lib/data";
 
 export const revalidate = 3600;
@@ -71,8 +72,20 @@ export default async function BrandsPage() {
           </h1>
           <p className="text-sm text-foreground-muted leading-relaxed max-w-3xl">
             バルクオム・NULL・ORBIS
-            Mr.・無印良品・資生堂など、人気メンズコスメブランド{brands.length}社の特徴・価格帯・商品ラインナップをまとめました。各ブランドの口コミ評価はAIが分析し、メリット・デメリットを要約。自分の肌質や悩みに合うブランドを見つけてください。
+            Mr.・無印良品・資生堂など、人気メンズコスメブランド{brands.length}社の特徴・価格帯・口コミ評価をまとめました。男性化粧品をどのブランドから選べばいいか迷ったら、まず目的別のおすすめから見てください。
           </p>
+        </div>
+      </section>
+
+      <section className="pt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-lg font-bold text-foreground mb-1">
+            目的別｜最初に見たいメンズコスメブランド
+          </h2>
+          <p className="text-xs text-foreground-muted leading-relaxed mb-4">
+            価格・口コミの評価と件数・商品のそろい方をもとに、編集部が目的ごとに1ブランドずつ選びました。
+          </p>
+          <BrandPicks products={products} />
         </div>
       </section>
 
@@ -93,6 +106,32 @@ export default async function BrandsPage() {
               デパコスブランドの選び方・予算別のおすすめを見る
             </Link>
           </p>
+        </div>
+      </section>
+
+      <section className="pt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-lg font-bold text-foreground mb-4">価格帯別のブランド一覧</h2>
+          <dl className="border border-border rounded-lg divide-y divide-border">
+            {BRAND_TIERS.map((t) => (
+              <div key={t.key} className="p-4 sm:flex sm:gap-6">
+                <dt className="text-sm font-bold text-foreground sm:w-56 shrink-0 mb-2 sm:mb-0">{t.label}</dt>
+                <dd className="flex flex-wrap gap-x-4 gap-y-2">
+                  {stats
+                    .filter((s) => s.tier === t.key)
+                    .map((s) => (
+                      <Link
+                        key={s.slug}
+                        href={`/brands/${s.slug}`}
+                        className="text-sm text-foreground underline underline-offset-2 hover:no-underline"
+                      >
+                        {s.name}
+                      </Link>
+                    ))}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 

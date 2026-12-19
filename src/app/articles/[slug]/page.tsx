@@ -11,6 +11,7 @@ import {
 import { autoLinkProducts, findMentionedProducts, findMentionedProductsInOrder } from "@/lib/linking";
 import { ArticleSummary } from "@/components/ArticleSummary";
 import { formatDate, isDifferentDay } from "@/lib/format";
+import { resolvePriceTokens } from "@/lib/priceTokens";
 import { features, resolveSection } from "@/lib/features";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -32,7 +33,7 @@ export async function generateMetadata(
   // 説明文が未指定なら、本文の最初の段落（見出し・区切り線・表を除く）から作る
   const description =
     article.meta_description ||
-    (article.body ?? "")
+    resolvePriceTokens(article.body ?? "", await getProducts())
       .split("\n")
       .map((l) => l.trim())
       .filter((l) => l && !/^(#|---|\||!\[)/.test(l))
@@ -76,8 +77,9 @@ export default async function ArticleDetailPage(
 
   const [allProducts, allArticles] = await Promise.all([getProducts(), getArticles()]);
   // 本文先頭の「# タイトル」はページの h1 と重複するので外す
-  const body = autoLinkProducts((article.body ?? "").replace(/^\s*#\s+[^\n]*\n+/, ""), allProducts);
-  const summaryProducts = findMentionedProductsInOrder(article.body ?? "", allProducts);
+  const source = resolvePriceTokens(article.body ?? "", allProducts);
+  const body = autoLinkProducts(source.replace(/^\s*#\s+[^\n]*\n+/, ""), allProducts);
+  const summaryProducts = findMentionedProductsInOrder(source, allProducts);
 
   // 目次: 本文の h2 を拾う。見出しの id は行番号から作る（Markdown 描画時も同じ行番号が取れる）
   const toc = body
@@ -95,7 +97,7 @@ export default async function ArticleDetailPage(
 
   // 関連商品: 生成時に指定されたもの＋本文で言及されたもの（最大8件）
   const relatedIds = new Set(article.related_product_ids ?? []);
-  const mentioned = findMentionedProducts(article.body ?? "", allProducts);
+  const mentioned = findMentionedProducts(source, allProducts);
   const relatedProducts = [
     ...allProducts.filter((p) => relatedIds.has(p.id)),
     ...mentioned.filter((p) => !relatedIds.has(p.id)),
