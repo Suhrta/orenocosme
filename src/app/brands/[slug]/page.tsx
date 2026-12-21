@@ -85,92 +85,38 @@ export default async function BrandDetailPage(
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav className="text-xs text-foreground-muted flex items-center gap-1 flex-wrap">
-          <Link href="/" className="hover:text-foreground transition-colors">トップ</Link>
-          <span>/</span>
-          <Link href="/brands" className="hover:text-foreground transition-colors">ブランド一覧</Link>
-          <span>/</span>
-          <span className="text-foreground">{brand.name}</span>
-        </nav>
-      </div>
-
-      <section className="bg-background-secondary py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-4 mb-4">
-            <div className="w-16 h-16 bg-white rounded-lg flex items-center justify-center shrink-0 border border-border">
-              <span className="text-lg font-bold text-foreground-muted">
-                {brand.name.charAt(0)}
-              </span>
-            </div>
-            <div>
-              <h1 className="text-2xl md:text-3xl font-bold text-foreground">
-                {brand.name}の口コミ・評判
-              </h1>
-              <p className="text-sm text-foreground-muted mt-1">
-                メンズコスメ{products.length}商品を掲載
-              </p>
-            </div>
-          </div>
-
-          <p className="text-sm text-foreground-muted leading-relaxed max-w-3xl">
-            {brand.description
-              ? brand.description
-              : `${brand.name}のメンズコスメを紹介します。`}
-            {products.length > 0 && (
-              <>
-                {" "}
-                当サイトでは{brand.name}の{products.length}商品を掲載し、Amazon・楽天の口コミをAIが分析してメリット・デメリットを要約しています。
-              </>
-            )}
-          </p>
-
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <nav className="mb-5 text-xs text-white/70">
+            <Link href="/" className="hover:text-white">トップ</Link>
+            <span className="mx-1.5">/</span>
+            <Link href="/brands" className="hover:text-white">ブランド一覧</Link>
+          </nav>
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">{brand.name}の<br />口コミ・評判</h1>
           {products.length > 0 && (
-            <dl className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl text-sm">
+            <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-4">
               <div>
-                <dt className="text-xs text-foreground-muted">価格帯</dt>
-                <dd className="font-bold text-foreground mt-0.5">{priceRange(stat)}</dd>
+                <dt className="text-xs text-white/70">価格帯</dt>
+                <dd className="mt-0.5 text-lg font-black">{priceRange(stat)}</dd>
               </div>
-              <div>
-                <dt className="text-xs text-foreground-muted">平均評価（Amazon・楽天）</dt>
-                <dd className="font-bold text-foreground mt-0.5">
-                  {stat.rating != null
-                    ? `★${stat.rating.toFixed(1)}（${stat.reviews.toLocaleString()}件）`
-                    : "口コミが少ないため集計なし"}
-                </dd>
-              </div>
-              {stat.top && (
+              {stat.rating != null && (
                 <div>
-                  <dt className="text-xs text-foreground-muted">
-                    {stat.reviews > 0 ? "口コミが多い商品" : "掲載商品"}
-                  </dt>
-                  <dd className="font-bold text-foreground mt-0.5">
-                    <Link href={`/products/${stat.top.slug}`} className="underline underline-offset-2 hover:text-foreground-muted">
-                      {stat.top.name}
-                    </Link>
+                  <dt className="text-xs text-white/70">平均評価（Amazon・楽天）</dt>
+                  <dd className="mt-0.5 text-lg font-black">
+                    ★{stat.rating.toFixed(1)}
+                    <span className="ml-1 text-[13px] font-normal text-white/70">{stat.reviews.toLocaleString()}件</span>
                   </dd>
                 </div>
               )}
             </dl>
           )}
-
-          {brand.official_url && (
-            <a
-              href={brand.official_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-block mt-4 text-xs text-foreground-muted hover:text-foreground transition-colors"
-            >
-              {brand.name} 公式サイト →
-            </a>
-          )}
         </div>
       </section>
 
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-bold text-foreground mb-6">
-            {brand.name}のメンズコスメ一覧
+      <section className="py-8 md:py-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-4">
+            商品一覧（{products.length}点）
           </h2>
 
           {products.length === 0 ? (
@@ -185,22 +131,39 @@ export default async function BrandDetailPage(
             </div>
           )}
 
+          {(brand.description || brand.official_url) && (
+            <div className="mt-12 bg-mist rounded-lg p-5">
+              <h2 className="text-base font-black text-navy">{brand.name}について</h2>
+              {brand.description && <p className="mt-2 text-sm text-navy leading-relaxed">{brand.description}</p>}
+              {brand.official_url && (
+                <a
+                  href={brand.official_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-block mt-3 text-[13px] font-bold text-navy underline underline-offset-4"
+                >
+                  公式サイト
+                </a>
+              )}
+            </div>
+          )}
+
           {/* 他ブランド導線 */}
           <nav className="mt-12 pt-8 border-t border-border">
-            <h2 className="text-sm font-bold text-foreground mb-3">他のメンズコスメブランド</h2>
+            <h2 className="text-sm font-black text-navy mb-3">他のメンズコスメブランド</h2>
             <div className="flex flex-wrap gap-3">
               {otherBrands.map((b) => (
                 <Link
                   key={b.slug}
                   href={`/brands/${b.slug}`}
-                  className="text-sm px-4 py-2 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+                  className="text-sm px-4 py-2 border border-border rounded-full text-navy hover:border-navy transition-colors"
                 >
                   {b.name}
                 </Link>
               ))}
               <Link
                 href="/brands"
-                className="text-sm px-4 py-2 border border-border rounded-full text-foreground-muted hover:border-foreground hover:text-foreground transition-colors"
+                className="text-sm px-4 py-2 border border-border rounded-full text-foreground-muted hover:border-navy hover:text-navy transition-colors"
               >
                 すべてのブランドを見る →
               </Link>

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { BrandPicks } from "@/components/BrandPicks";
 import { BrandTable } from "@/components/BrandTable";
-import { BRAND_TIERS, brandStat } from "@/lib/brandStats";
+import { brandStat } from "@/lib/brandStats";
 import { getBrands, getProducts } from "@/lib/data";
 
 export const revalidate = 3600;
@@ -65,123 +65,60 @@ export default async function BrandsPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <section className="bg-background-secondary py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            メンズコスメ ブランド一覧【全{brands.length}ブランド】
-          </h1>
-          <p className="text-sm text-foreground-muted leading-relaxed max-w-3xl">
-            バルクオム・NULL・ORBIS
-            Mr.・無印良品・資生堂など、人気メンズコスメブランド{brands.length}社の特徴・価格帯・口コミ評価をまとめました。男性化粧品をどのブランドから選べばいいか迷ったら、まず目的別のおすすめから見てください。
-          </p>
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">メンズコスメ<br />ブランド一覧</h1>
+          <p className="mt-3 text-[13px] text-white/70">全{brands.length}ブランド</p>
         </div>
       </section>
 
       <section className="pt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-bold text-foreground mb-1">
-            目的別｜最初に見たいメンズコスメブランド
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-1">
+            目的で選ぶ
           </h2>
-          <p className="text-xs text-foreground-muted leading-relaxed mb-4">
-            価格・口コミの評価と件数・商品のそろい方をもとに、編集部が目的ごとに1ブランドずつ選びました。
-          </p>
+          <p className="text-xs text-foreground-muted mb-4">価格と口コミをもとに編集部が選びました</p>
           <BrandPicks products={products} />
         </div>
       </section>
 
       <section className="pt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-bold text-foreground mb-1">
-            価格帯・口コミ評価で比較
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-1">
+            価格と口コミで比べる
           </h2>
-          <p className="text-xs text-foreground-muted leading-relaxed mb-4">
-            当サイトに掲載している商品の価格と、Amazon・楽天の口コミをブランドごとに集計しています。平均評価は口コミ件数で重み付けし、合計10件未満のブランドは「—」としています。
-          </p>
+          <p className="text-xs text-foreground-muted mb-4">Amazon・楽天の口コミを集計。10件未満は「—」</p>
           <BrandTable rows={stats.filter((s) => s.count > 0)} />
           <p className="text-sm mt-4">
             <Link
               href="/articles/mens-depacos-brand-guide"
-              className="text-foreground underline underline-offset-2 hover:text-foreground-muted"
+              className="text-navy underline underline-offset-2 hover:text-foreground-muted"
             >
-              デパコスブランドの選び方・予算別のおすすめを見る
+              デパコスブランドの選び方を見る
             </Link>
           </p>
         </div>
       </section>
 
-      <section className="pt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-bold text-foreground mb-4">価格帯別のブランド一覧</h2>
-          <dl className="border border-border rounded-lg divide-y divide-border">
-            {BRAND_TIERS.map((t) => (
-              <div key={t.key} className="p-4 sm:flex sm:gap-6">
-                <dt className="text-sm font-bold text-foreground sm:w-56 shrink-0 mb-2 sm:mb-0">{t.label}</dt>
-                <dd className="flex flex-wrap gap-x-4 gap-y-2">
-                  {stats
-                    .filter((s) => s.tier === t.key)
-                    .map((s) => (
-                      <Link
-                        key={s.slug}
-                        href={`/brands/${s.slug}`}
-                        className="text-sm text-foreground underline underline-offset-2 hover:no-underline"
-                      >
-                        {s.name}
-                      </Link>
-                    ))}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      </section>
-
       <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-lg font-bold text-foreground mb-6">各ブランドの特徴</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-6">すべてのブランド</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             {brands.map((brand) => {
               const count = counts.get(brand.slug) ?? 0;
               return (
                 <Link
                   key={brand.id}
                   href={`/brands/${brand.slug}`}
-                  className="group flex flex-col bg-white border border-border rounded-lg p-6 hover:shadow-lg hover:border-foreground/30 transition-all"
+                  className="block border border-border rounded-lg p-4 hover:border-navy transition-colors"
                 >
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-14 h-14 bg-background-secondary rounded-lg flex items-center justify-center shrink-0">
-                      <span className="text-xs font-bold text-foreground-muted">
-                        {brand.name.charAt(0)}
-                      </span>
-                    </div>
-                    <div>
-                      <h3 className="text-base font-bold text-foreground group-hover:text-foreground-muted transition-colors">
-                        {brand.name}
-                      </h3>
-                      {count > 0 && (
-                        <p className="text-xs text-foreground-muted mt-0.5">
-                          {count}商品を掲載
-                        </p>
-                      )}
-                    </div>
-                  </div>
+                  <h3 className="text-base font-black text-navy">
+                    {brand.name}
+                    {count > 0 && <span className="ml-2 text-xs font-normal text-foreground-muted">{count}商品</span>}
+                  </h3>
                   {brand.description && (
-                    <p className="text-sm text-foreground-muted leading-relaxed mb-4 line-clamp-3">
-                      {brand.description}
-                    </p>
+                    <p className="mt-1 text-xs text-foreground-muted leading-relaxed line-clamp-2">{brand.description}</p>
                   )}
-                  <span className="mt-auto text-sm font-medium text-foreground flex items-center gap-1">
-                    口コミ・商品を見る
-                    <svg
-                      width="14"
-                      height="14"
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      strokeWidth="2"
-                    >
-                      <path d="M5 12h14M12 5l7 7-7 7" />
-                    </svg>
-                  </span>
                 </Link>
               );
             })}
