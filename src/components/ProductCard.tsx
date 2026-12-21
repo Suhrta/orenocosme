@@ -1,23 +1,24 @@
 import Image from "next/image";
 import Link from "next/link";
+import { isUnisex } from "@/lib/brands";
 import type { ProductWithRelations } from "@/lib/types";
 import { effectiveRating } from "@/lib/types";
 
 export function ProductCard({ product }: { product: ProductWithRelations }) {
-  const { rating, count } = effectiveRating(product);
+  const { rating, count, source } = effectiveRating(product);
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group block bg-white rounded-lg border border-border overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+      className="group block bg-white rounded-lg border border-border overflow-hidden text-navy hover:border-navy transition-colors"
     >
-      <div className="aspect-square bg-background-secondary flex items-center justify-center p-6 relative overflow-hidden">
+      <div className="aspect-square bg-mist flex items-center justify-center p-6 relative overflow-hidden">
         {product.image_url ? (
           <Image
             src={product.image_url}
             alt={product.name}
             fill
             sizes="(max-width: 768px) 50vw, 33vw"
-            className="object-contain p-4"
+            className="object-contain p-4 mix-blend-multiply"
           />
         ) : (
           <div className="w-16 h-24 bg-border rounded" />
@@ -27,34 +28,26 @@ export function ProductCard({ product }: { product: ProductWithRelations }) {
         {product.brands && (
           <p className="text-xs text-foreground-muted mb-1">
             {product.brands.name}
+            {isUnisex(product) && (
+              <span className="ml-2 inline-block px-1.5 py-0.5 text-[10px] border border-border rounded">男女兼用</span>
+            )}
           </p>
         )}
-        <h3 className="text-sm font-medium text-foreground mb-2 line-clamp-2">
+        <h3 className="text-sm font-bold leading-snug mb-2 line-clamp-2">
           {product.name}
         </h3>
         {rating != null && (
-          <div className="flex items-center gap-2 mb-2">
-            <div className="flex items-center gap-1">
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 24 24"
-                fill="#111"
-                stroke="none"
-              >
-                <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" />
-              </svg>
-              <span className="text-sm font-medium">{rating}</span>
-            </div>
+          <p className="mb-2 text-[13px]">
+            <span className="font-bold">★{rating}</span>
             {count != null && (
-              <span className="text-xs text-foreground-muted">
-                ({count.toLocaleString()}件)
+              <span className="ml-1 text-foreground-muted">
+                {source === "amazon" ? "Amazon" : "楽天"} {count.toLocaleString()}件
               </span>
             )}
-          </div>
+          </p>
         )}
         {product.price != null && (
-          <p className="text-sm font-bold text-foreground">
+          <p className="text-base font-black">
             &yen;{product.price.toLocaleString()}
           </p>
         )}

@@ -14,10 +14,10 @@ export function RankingCard({
   reason,
 }: {
   product: ProductWithRelations;
-  /** 順位を出さない一覧（診断結果）では省略する */
+  /** 順位を出さない一覧（診断結果・ギフト）では省略する */
   rank?: number;
-  placement: "ranking" | "ranking_category" | "diagnosis";
-  /** 診断結果のおすすめ理由。あれば悩みの代わりに出す */
+  placement: "ranking" | "ranking_category" | "diagnosis" | "gift";
+  /** 診断結果・ギフトのおすすめ理由。あれば悩みの代わりに出す */
   reason?: string;
 }) {
   const { rating, count, source } = effectiveRating(product);
