@@ -391,29 +391,9 @@ export default async function Home() {
             メンズコスメの口コミを、AIが徹底分析
           </h2>
           <div className="w-10 h-[3px] bg-foreground mx-auto mb-6" />
-          <div className="space-y-4 text-sm md:text-base text-foreground-muted leading-relaxed">
-            <p>
-              「オレのコスメ」は、メンズコスメの<strong className="text-foreground font-medium">口コミ・評判</strong>をAIが分析してまとめる、男性のためのコスメ比較サイトです。
-              Amazon・楽天に投稿された実際の口コミを収集し、AIが<strong className="text-foreground font-medium">メリット・デメリット</strong>を要約。
-              「本当に保湿されるのか」「ベタつかないか」「コスパは良いか」といった、購入前に知りたいリアルな評価がひと目でわかります。
-            </p>
-            <p>
-              洗顔・化粧水・乳液・オールインワン・美容液・BBクリーム・日焼け止めなど、カテゴリ別に人気メンズコスメをランキング。
-              口コミ評価とレビュー件数をもとに、多くの男性から支持されているアイテムだけを厳選しています。
-              バルクオム・NULL・ORBIS Mr.・無印良品・資生堂など、
-              <Link href="/brands" className="text-foreground underline underline-offset-2 hover:no-underline">
-                人気ブランドの特徴や口コミ
-              </Link>
-              も比較できます。
-            </p>
-            <p>
-              自分の肌質や悩みに合うアイテムがわからない方は、無料の
-              <Link href="/diagnosis" className="text-foreground underline underline-offset-2 hover:no-underline">
-                AI肌診断
-              </Link>
-              がおすすめ。簡単な質問に答えるだけで、あなたに合ったメンズコスメとスキンケア方法をAIが提案します。
-            </p>
-          </div>
+          <p className="text-center text-sm md:text-base text-foreground-muted">
+            良い点も、イマイチな点も、ひと目でわかる。
+          </p>
           <div className="flex flex-wrap justify-center gap-3 mt-8">
             <Link
               href="/ranking"
