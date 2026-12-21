@@ -3,13 +3,30 @@ import Link from "next/link";
 import { PurchaseLink } from "@/components/PurchaseLink";
 import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
 import { isUnisex } from "@/lib/brands";
+import { tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
 
 // ランキングの1商品。商品ページを開かなくても購入先へ進めるようにする。
-export function RankingCard({ product, rank }: { product: ProductWithRelations; rank: number }) {
+export function RankingCard({
+  product,
+  rank,
+  placement,
+}: {
+  product: ProductWithRelations;
+  rank: number;
+  placement: "ranking" | "ranking_category";
+}) {
   const { rating, count } = effectiveRating(product);
   const keyword = `${product.brands?.name ?? ""} ${product.name}`;
   const pro = product.ai_review_pros?.[0];
+  const concerns = (product.concerns ?? []).flatMap((c) => tagInfo(c)?.short ?? []).slice(0, 2);
+  // 総合は種類が混ざるので、何の商品かを先に出す
+  const summary = [
+    placement === "ranking" ? product.categories?.name : null,
+    concerns.length > 0 ? `${concerns.join("・")}が気になる人に` : null,
+  ]
+    .filter(Boolean)
+    .join("｜");
   const buttonClass =
     "flex-1 inline-flex items-center justify-center py-3 text-sm font-bold rounded-lg transition-colors";
 
@@ -38,6 +55,7 @@ export function RankingCard({ product, rank }: { product: ProductWithRelations; 
           <h3 className="text-base md:text-lg font-bold text-foreground leading-snug line-clamp-2 group-hover:underline underline-offset-4">
             {product.name}
           </h3>
+          {summary && <p className="mt-1 text-xs text-foreground-muted">{summary}</p>}
           <p className="mt-1 text-sm text-foreground">
             <span className="font-bold">★{rating}</span>
             {count != null && <span className="ml-1 text-xs text-foreground-muted">{count.toLocaleString()}件</span>}
@@ -55,7 +73,7 @@ export function RankingCard({ product, rank }: { product: ProductWithRelations; 
           className={`${buttonClass} bg-[#BF0000] text-white hover:bg-[#A00000]`}
           product={product.slug}
           destination="rakuten"
-          placement="ranking"
+          placement={placement}
         >
           楽天で見る
         </PurchaseLink>
@@ -65,7 +83,7 @@ export function RankingCard({ product, rank }: { product: ProductWithRelations; 
           className={`${buttonClass} border border-foreground text-foreground hover:bg-foreground hover:text-white`}
           product={product.slug}
           destination="amazon"
-          placement="ranking"
+          placement={placement}
         >
           Amazonで見る
         </PurchaseLink>

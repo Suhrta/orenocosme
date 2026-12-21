@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { RankingCard } from "@/components/RankingCard";
-import { isUnisex } from "@/lib/brands";
+import { isMens } from "@/lib/brands";
 import { getCategories, getRankedProducts } from "@/lib/data";
 import { effectiveRating } from "@/lib/types";
 
 export const revalidate = 3600;
 
 // 総合ランキングの条件。画面にも表示している。
-const OVERALL_LIMIT = 10;
+const RANKING_LIMIT = 10;
 const OVERALL_MIN_REVIEWS = 100;
 
 export async function generateMetadata(
@@ -38,11 +38,11 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
       : getRankedProducts(),
   ]);
 
-  const products = categorySlug
-    ? ranked
-    : ranked
-        .filter((p) => !isUnisex(p) && (effectiveRating(p).count ?? 0) >= OVERALL_MIN_REVIEWS)
-        .slice(0, OVERALL_LIMIT);
+  const products = (
+    categorySlug
+      ? ranked
+      : ranked.filter((p) => isMens(p) && (effectiveRating(p).count ?? 0) >= OVERALL_MIN_REVIEWS)
+  ).slice(0, RANKING_LIMIT);
 
   const tabs = [
     { label: "全体", slug: null },
@@ -108,10 +108,30 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
           ) : (
             <ol className="space-y-3 md:space-y-4">
               {products.map((product, index) => (
-                <RankingCard key={product.id} product={product} rank={index + 1} />
+                <RankingCard key={product.id} product={product} rank={index + 1} placement={categorySlug ? "ranking_category" : "ranking"} />
               ))}
             </ol>
           )}
+
+          <h2 className="mt-10 text-xl font-bold text-foreground font-brush">種類で選ぶ</h2>
+          <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+            {allCategories.map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/ranking/${cat.slug}`}
+                className="flex items-center justify-between px-4 py-4 bg-background-secondary text-foreground text-sm font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
+              >
+                {cat.name}
+                <span aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+          <Link
+            href="/diagnosis"
+            className="mt-4 flex items-center justify-center py-4 border border-foreground text-foreground font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
+          >
+            迷ったら、6問で肌診断（無料）
+          </Link>
         </div>
       </section>
     </>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 type Props = {
   href: string;
@@ -8,7 +8,7 @@ type Props = {
   className: string;
   product: string;
   destination: "rakuten" | "amazon";
-  placement: "sticky_bar" | "top" | "gift" | "ranking";
+  placement: "sticky_bar" | "top" | "gift" | "ranking" | "ranking_category";
   children: ReactNode;
 };
 
@@ -23,8 +23,12 @@ export function PurchaseLink({ product, destination, placement, children, ...res
       transport_type: "beacon",
     });
   };
+  // auxclick は右クリックでも発火するため、中クリック（新しいタブで開く）だけ数える
+  const trackMiddleClick = (e: MouseEvent) => {
+    if (e.button === 1) track();
+  };
   return (
-    <a {...rest} target="_blank" onClick={track} onAuxClick={track}>
+    <a {...rest} target="_blank" onClick={track} onAuxClick={trackMiddleClick}>
       {children}
     </a>
   );
