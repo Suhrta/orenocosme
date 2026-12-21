@@ -46,7 +46,7 @@ export function ComparisonTable({
   const chip = (active: boolean) =>
     `shrink-0 px-3 py-1.5 text-xs rounded-full border transition-colors ${
       active
-        ? "bg-foreground text-white border-foreground font-medium"
+        ? "bg-navy text-white border-navy font-medium"
         : "bg-white text-foreground-muted border-border hover:border-foreground hover:text-foreground"
     }`;
 

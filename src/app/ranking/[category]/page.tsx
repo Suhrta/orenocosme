@@ -5,6 +5,7 @@ import { getCategories, getRankedProducts } from "@/lib/data";
 import { effectiveRating } from "@/lib/types";
 import { SKIN_TYPES, SKIN_TYPE_KEYS, tagInfo } from "@/lib/tags";
 import { formatDate, parseVolume, unitPrice } from "@/lib/format";
+import { CategoryTiles } from "@/components/CategoryTiles";
 import { RankingCard } from "@/components/RankingCard";
 import { ComparisonTable, type ComparisonRow } from "@/components/ComparisonTable";
 
@@ -51,7 +52,6 @@ export default async function CategoryRankingPage(
   if (!category) notFound();
 
   const allCategories = await getCategories();
-  const otherCategories = allCategories.filter((c) => c.slug !== slug);
 
   const topProducts = products.slice(0, RANKING_LIMIT);
 
@@ -117,35 +117,32 @@ export default async function CategoryRankingPage(
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-        <nav className="text-xs text-foreground-muted flex items-center gap-1 flex-wrap">
-          <Link href="/" className="hover:text-foreground transition-colors">トップ</Link>
-          <span>/</span>
-          <Link href="/ranking" className="hover:text-foreground transition-colors">ランキング</Link>
-          <span>/</span>
-          <span className="text-foreground">{category.name}</span>
-        </nav>
-      </div>
-
-      <section className="bg-background-secondary py-6 md:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 font-brush">
-            {category.name}のおすすめランキング【2026年】
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-4 pb-8 md:pb-14">
+          <nav className="text-xs text-white/70 flex items-center gap-1 flex-wrap">
+            <Link href="/" className="hover:text-white transition-colors">トップ</Link>
+            <span>/</span>
+            <Link href="/ranking" className="hover:text-white transition-colors">ランキング</Link>
+            <span>/</span>
+            <span className="text-white">{category.name}</span>
+          </nav>
+          <h1 className="mt-6 md:mt-10 font-black leading-tight">
+            <span className="text-[28px] min-[360px]:text-[32px] md:text-5xl">{category.name}</span>
+            <span className="block mt-1 text-base md:text-xl">のおすすめランキング【2026年】</span>
           </h1>
-          <p className="text-sm text-foreground-muted">Amazon・楽天の口コミ評価が高い順</p>
-          {lastUpdated && (
-            <p className="text-xs text-foreground-muted mt-1">価格・評価の最終更新: {lastUpdated}</p>
-          )}
+          <p className="mt-3 text-[13px] text-white/70">
+            Amazon・楽天の口コミ評価が高い順{lastUpdated && `（${lastUpdated}更新）`}
+          </p>
         </div>
       </section>
 
       <section className="py-6 md:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* カテゴリ切り替え */}
           <div className="flex gap-2 overflow-x-auto pb-4 mb-2 md:mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
             <Link
               href="/ranking"
-              className="shrink-0 px-4 py-2 text-sm rounded-full border bg-white text-foreground-muted border-border hover:border-foreground hover:text-foreground transition-colors"
+              className="shrink-0 px-4 py-2 text-sm rounded-full border bg-white text-navy border-border hover:border-navy transition-colors"
             >
               全体
             </Link>
@@ -155,8 +152,8 @@ export default async function CategoryRankingPage(
                 href={`/ranking/${cat.slug}`}
                 className={`shrink-0 px-4 py-2 text-sm rounded-full border transition-colors ${
                   cat.slug === slug
-                    ? "bg-foreground text-white border-foreground font-medium"
-                    : "bg-white text-foreground-muted border-border hover:border-foreground hover:text-foreground"
+                    ? "bg-navy text-white border-navy font-bold"
+                    : "bg-white text-navy border-border hover:border-navy"
                 }`}
               >
                 {cat.name}
@@ -176,7 +173,7 @@ export default async function CategoryRankingPage(
               ))}
             </ol>
             <section aria-labelledby="compare-table" className="mt-12">
-              <h2 id="compare-table" className="text-lg font-bold text-foreground mb-3">
+              <h2 id="compare-table" className="text-xl font-black text-navy mb-3">
                 {category.name}の比較表（全{products.length}件）
               </h2>
               <ComparisonTable rows={rows} skinOptions={skinOptions} />
@@ -188,19 +185,9 @@ export default async function CategoryRankingPage(
           )}
 
           {/* 他カテゴリ導線 */}
-          <nav className="mt-12 pt-8 border-t border-border">
-            <h2 className="text-sm font-bold text-foreground mb-3">他のカテゴリのランキング</h2>
-            <div className="flex flex-wrap gap-3">
-              {otherCategories.map((cat) => (
-                <Link
-                  key={cat.slug}
-                  href={`/ranking/${cat.slug}`}
-                  className="text-sm px-4 py-2 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
-                >
-                  {cat.name}ランキング →
-                </Link>
-              ))}
-            </div>
+          <nav className="mt-14">
+            <h2 className="text-xl font-black text-navy">ほかの種類で選ぶ</h2>
+            <CategoryTiles current={slug} />
           </nav>
         </div>
       </section>

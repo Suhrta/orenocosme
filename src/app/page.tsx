@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { CategoryTiles } from "@/components/CategoryTiles";
 import { isMens } from "@/lib/brands";
-import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
+import { getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
 import { tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
@@ -16,29 +17,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: "オレのコスメ｜メンズコスメの口コミ分析・おすすめ比較【2026年】",
   },
-};
-
-const categoryShortNames: Record<string, string> = {
-  "face-wash": "洗顔",
-  toner: "化粧水",
-  emulsion: "乳液",
-  "all-in-one": "オールインワン",
-  "bb-cream": "BBクリーム",
-  sunscreen: "日焼け止め",
-  serum: "美容液",
-  "moisturizing-cream": "保湿クリーム",
-};
-
-// 「種類で選ぶ」の写真。宣伝の文字が入っていない商品写真を選んでいる
-const categoryImageSlugs: Record<string, string> = {
-  "face-wash": "nile-face-wash",
-  toner: "dinomen-lotion",
-  emulsion: "magnifique-milk",
-  "all-in-one": "lissage-men-maintainer",
-  "bb-cream": "retouch-bb-cream",
-  sunscreen: "lab-series-defense-lotion",
-  serum: "labseries-serum",
-  "moisturizing-cream": "muji-aging-care-cream",
 };
 
 const jsonLd = {
@@ -102,9 +80,8 @@ function SpillingBottle({ className }: { className: string }) {
 
 // トップは「ランキング」か「診断」へ送るための入口。要素を増やさず、上から順に一本道で誘導する。
 export default async function Home() {
-  const [rankedProducts, categories, allProducts] = await Promise.all([
+  const [rankedProducts, allProducts] = await Promise.all([
     getRankedProducts(),
-    getCategories(),
     getProducts(),
   ]);
   const top3 = pickTop3(rankedProducts);
@@ -223,29 +200,7 @@ export default async function Home() {
       {/* 3. カテゴリ */}
       <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-24 text-navy">
         <h2 className="text-xl font-black">種類で選ぶ</h2>
-        <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-5 md:gap-6">
-          {categories.map((cat) => {
-            const image = allProducts.find((p) => p.slug === categoryImageSlugs[cat.slug])?.image_url;
-            return (
-              <Link key={cat.id} href={`/ranking/${cat.slug}`} className="group text-center">
-                <div className="relative aspect-square rounded-lg overflow-hidden bg-mist">
-                  {image && (
-                    <Image
-                      src={image}
-                      alt=""
-                      fill
-                      sizes="(max-width: 768px) 25vw, 230px"
-                      className="object-contain p-2 md:p-8 mix-blend-multiply"
-                    />
-                  )}
-                </div>
-                <span className="mt-2 block text-[9px] min-[360px]:text-[11px] md:text-base font-bold whitespace-nowrap group-hover:underline underline-offset-4">
-                  {categoryShortNames[cat.slug] ?? cat.name}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
+        <CategoryTiles />
       </section>
 
       {/* 4. ギフト（贈る人向けの入口） */}
