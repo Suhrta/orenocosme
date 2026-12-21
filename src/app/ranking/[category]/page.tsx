@@ -10,6 +10,8 @@ import { ComparisonTable, type ComparisonRow } from "@/components/ComparisonTabl
 
 export const revalidate = 3600;
 
+const RANKING_LIMIT = 10;
+
 export async function generateStaticParams() {
   const categories = await getCategories();
   return categories.map((c) => ({ category: c.slug }));
@@ -26,7 +28,9 @@ export async function generateMetadata(
   const { category: slug } = await props.params;
   const category = await findCategory(slug);
   if (!category) return {};
-  const title = `${category.name}のおすすめランキング【2026年最新】メンズコスメ人気${category.name}TOP10`;
+  // 掲載数が10件に満たないカテゴリでは、実際の件数を名乗る
+  const topCount = Math.min((await getRankedProducts(slug)).length, RANKING_LIMIT);
+  const title = `${category.name}のおすすめランキング【2026年最新】メンズコスメ人気${category.name}${topCount > 0 ? `TOP${topCount}` : ""}`;
   const description = `メンズ${category.name}の人気ランキング。Amazon・楽天の口コミ評価が高い順に厳選。AIが分析したメリット・デメリット・価格・評価を比較して、本当に評価の高い${category.name}が見つかります。`;
   return {
     title,
@@ -48,6 +52,8 @@ export default async function CategoryRankingPage(
 
   const allCategories = await getCategories();
   const otherCategories = allCategories.filter((c) => c.slug !== slug);
+
+  const topProducts = products.slice(0, RANKING_LIMIT);
 
   const rows: ComparisonRow[] = products.map((p, i) => {
     const { rating, count } = effectiveRating(p);
@@ -81,8 +87,8 @@ export default async function CategoryRankingPage(
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: `${category.name}のおすすめランキング`,
-    numberOfItems: products.length,
-    itemListElement: products.map((p, i) => ({
+    numberOfItems: topProducts.length,
+    itemListElement: topProducts.map((p, i) => ({
       "@type": "ListItem",
       position: i + 1,
       url: `https://oreno-cosme.com/products/${p.slug}`,
@@ -165,13 +171,13 @@ export default async function CategoryRankingPage(
           ) : (
             <>
             <ol className="space-y-3 md:space-y-4">
-              {products.map((product, index) => (
-                <RankingCard key={product.id} product={product} rank={index + 1} />
+              {topProducts.map((product, index) => (
+                <RankingCard key={product.id} product={product} rank={index + 1} placement="ranking_category" />
               ))}
             </ol>
             <section aria-labelledby="compare-table" className="mt-12">
               <h2 id="compare-table" className="text-lg font-bold text-foreground mb-3">
-                {category.name}の比較表
+                {category.name}の比較表（全{products.length}件）
               </h2>
               <ComparisonTable rows={rows} skinOptions={skinOptions} />
               <p className="text-[11px] text-foreground-muted mt-2">

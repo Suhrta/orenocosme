@@ -26,6 +26,7 @@ function detectStore(href: string): "amazon" | "rakuten" | "a8" | null {
 export function AffiliateClickTracker() {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
+      if (e.button === 2) return; // 右クリックは数えない
       const link = (e.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
       if (!link) return;
       const store = detectStore(link.href);

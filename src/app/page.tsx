@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { isUnisex } from "@/lib/brands";
+import { isMens } from "@/lib/brands";
 import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
@@ -56,7 +56,7 @@ function pickTop3(ranked: ProductWithRelations[]): ProductWithRelations[] {
   return ranked
     .filter((p) => {
       if ((p.price ?? 0) < PICK_MIN_PRICE || (effectiveRating(p).count ?? 0) < PICK_MIN_REVIEWS) return false;
-      if (isUnisex(p) || brands.has(p.brand_id)) return false;
+      if (!isMens(p) || brands.has(p.brand_id)) return false;
       brands.add(p.brand_id);
       return true;
     })

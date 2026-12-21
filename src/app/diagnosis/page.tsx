@@ -111,7 +111,7 @@ export default function DiagnosisPage() {
       const data = await res.json();
       setResult(data);
     } catch {
-      setError("診断中にエラーが発生しました。もう一度お試しください。");
+      setError("いま診断が使えません。ランキングから選べます。");
     } finally {
       setLoading(false);
     }
@@ -470,7 +470,16 @@ export default function DiagnosisPage() {
             {freeText.length}/200
           </p>
           {error && (
-            <p className="text-sm text-red-600 mb-4">{error}</p>
+            <div className="mb-4 p-4 bg-background-secondary rounded-lg">
+              <p className="text-sm font-bold text-foreground">{error}</p>
+              <Link
+                href="/ranking"
+                className="mt-3 flex items-center justify-between px-5 py-4 bg-white border border-foreground text-foreground font-bold rounded-lg"
+              >
+                ランキングから選ぶ
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           )}
           <div className="flex flex-col gap-3">
             <button
@@ -478,15 +487,6 @@ export default function DiagnosisPage() {
               className="w-full px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm"
             >
               診断する
-            </button>
-            <button
-              onClick={() => {
-                setFreeText("");
-                submitDiagnosis();
-              }}
-              className="w-full px-6 py-3 border border-border text-foreground-muted font-medium rounded hover:border-foreground hover:text-foreground transition-colors text-sm"
-            >
-              スキップして診断する
             </button>
           </div>
         </div>
