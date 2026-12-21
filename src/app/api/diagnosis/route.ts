@@ -219,11 +219,11 @@ ${JSON.stringify(productList)}
     "firmness": 0-100の数値
   },
   "overall_score": 0-100の総合スコア,
-  "advice": "3〜5行のパーソナライズされたアドバイス。フレンドリーな口調で。薬機法NGワード（治る、効果がある等）は避ける。",
+  "advice": "パーソナライズされたアドバイス。2文、合計80文字以内。フレンドリーな口調で。薬機法NGワード（治る、効果がある等）は避ける。",
   "recommended_products": [
-    {"slug": "商品のslug", "reason": "おすすめ理由（1行）"},
-    {"slug": "商品のslug", "reason": "おすすめ理由（1行）"},
-    {"slug": "商品のslug", "reason": "おすすめ理由（1行）"}
+    {"slug": "商品のslug", "reason": "おすすめ理由（30文字以内）"},
+    {"slug": "商品のslug", "reason": "おすすめ理由（30文字以内）"},
+    {"slug": "商品のslug", "reason": "おすすめ理由（30文字以内）"}
   ]
 }
 
@@ -237,7 +237,8 @@ ${JSON.stringify(productList)}
 
     const message = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
-      max_tokens: 500,
+      // 日本語の JSON 全体（アドバイス＋商品3点）が収まる長さ。短いと途中で切れて診断が失敗する
+      max_tokens: 1500,
       messages: [{ role: "user", content: prompt }],
     });
 
@@ -260,7 +261,10 @@ ${JSON.stringify(productList)}
 
     // --- LLM 応答のスキーマ検証（不正なら 500 でクラッシュさせない） ---
     if (!isValidDiagnosis(result)) {
-      console.error("Invalid diagnosis shape from model:", text.slice(0, 500));
+      console.error(
+        `Invalid diagnosis shape from model (stop_reason: ${message.stop_reason}):`,
+        text.slice(0, 500)
+      );
       return NextResponse.json(
         { error: "診断結果の生成に失敗しました。もう一度お試しください。" },
         { status: 502 }
