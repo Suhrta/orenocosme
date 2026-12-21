@@ -4,6 +4,7 @@ import Link from "next/link";
 import { isMens } from "@/lib/brands";
 import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
+import { tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
 
 export const revalidate = 3600;
@@ -26,6 +27,18 @@ const categoryShortNames: Record<string, string> = {
   sunscreen: "日焼け止め",
   serum: "美容液",
   "moisturizing-cream": "保湿クリーム",
+};
+
+// 「種類で選ぶ」の写真。宣伝の文字が入っていない商品写真を選んでいる
+const categoryImageSlugs: Record<string, string> = {
+  "face-wash": "nile-face-wash",
+  toner: "dinomen-lotion",
+  emulsion: "magnifique-milk",
+  "all-in-one": "lissage-men-maintainer",
+  "bb-cream": "retouch-bb-cream",
+  sunscreen: "lab-series-defense-lotion",
+  serum: "labseries-serum",
+  "moisturizing-cream": "muji-aging-care-cream",
 };
 
 const jsonLd = {
@@ -95,6 +108,12 @@ export default async function Home() {
     getProducts(),
   ]);
   const top3 = pickTop3(rankedProducts);
+  const reviewTotal = allProducts.reduce((sum, p) => sum + (effectiveRating(p).count ?? 0), 0);
+  const stats = [
+    { label: "掲載商品", value: allProducts.length.toLocaleString(), unit: "点" },
+    { label: "もとにした口コミ", value: reviewTotal.toLocaleString(), unit: "件" },
+    { label: "楽天の価格・評価", value: "毎週", unit: "更新" },
+  ];
   const giftProducts = resolveGiftItems(allProducts)
     .map((item) => item.product)
     .filter((p) => giftHeroSlugs.includes(p.slug) && p.image_url);
@@ -134,20 +153,34 @@ export default async function Home() {
         </div>
       </section>
 
+      {/* 根拠の数字。商品データから計算する */}
+      <dl className="max-w-5xl mx-auto sm:px-6 lg:px-8 grid grid-cols-3 divide-x divide-border border-b border-border text-navy text-center">
+        {stats.map((s) => (
+          <div key={s.label} className="flex flex-col-reverse justify-end px-1 py-5 md:py-8">
+            <dt className="mt-1 text-[10px] min-[360px]:text-[11px] md:text-[13px] text-foreground-muted">{s.label}</dt>
+            <dd className="text-xl md:text-4xl font-black leading-none">
+              {s.value}
+              <span className="ml-0.5 text-[11px] md:text-base font-bold">{s.unit}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
       {/* 2. TOP3 */}
       <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-14 md:pt-24 text-navy">
         <h2 className="text-[40px] md:text-5xl font-black leading-none">TOP3</h2>
         <p className="mt-3 text-[13px] text-foreground-muted">
-          メンズブランド・{PICK_MIN_PRICE.toLocaleString()}円以上・口コミ{PICK_MIN_REVIEWS}件以上の評価順
+          メンズブランド・{PICK_MIN_PRICE.toLocaleString()}円以上・口コミ{PICK_MIN_REVIEWS}件以上の評価順（1ブランド1点）
         </p>
-        <ol className="mt-8 md:mt-12 grid md:grid-cols-3 gap-8">
+        <ol className="mt-8 md:mt-12 grid md:grid-cols-3 gap-4 md:gap-6">
           {top3.map((product, i) => {
-            const { rating, count } = effectiveRating(product);
+            const { rating, count, source } = effectiveRating(product);
+            const concerns = (product.concerns ?? []).flatMap((c) => tagInfo(c)?.short ?? []).slice(0, 2);
             return (
               <li key={product.id}>
-                <Link href={`/products/${product.slug}`} className="group flex md:flex-col items-center md:items-stretch gap-4">
+                <Link href={`/products/${product.slug}`} className="group h-full flex md:flex-col items-center md:items-stretch gap-3 md:gap-4 p-3 md:p-5 border border-border rounded-lg hover:border-navy transition-colors">
                   <span className="w-7 shrink-0 text-[40px] md:text-5xl font-black leading-none">{i + 1}</span>
-                  <div className="relative shrink-0 w-32 h-32 md:w-full md:h-72 rounded-lg overflow-hidden bg-mist">
+                  <div className="relative shrink-0 w-24 h-28 min-[360px]:w-28 min-[360px]:h-32 md:w-full md:h-72 rounded-lg overflow-hidden bg-mist">
                     {product.image_url && (
                       <Image
                         src={product.image_url}
@@ -163,12 +196,15 @@ export default async function Home() {
                     <h3 className="text-[13px] font-bold leading-snug line-clamp-2 group-hover:underline underline-offset-4">
                       {product.name}
                     </h3>
+                    <p className="mt-1 text-[13px] text-foreground-muted">
+                      {[product.categories?.name, concerns.join("・")].filter(Boolean).join("｜")}
+                    </p>
                     {product.price != null && (
                       <p className="mt-2 text-xl font-black leading-none">&yen;{product.price.toLocaleString()}</p>
                     )}
                     <p className="mt-2 text-[13px]">
                       <span className="font-bold">★{rating}</span>
-                      {count != null && <span className="ml-1 text-foreground-muted">{count.toLocaleString()}件</span>}
+                      {count != null && <span className="ml-1 text-foreground-muted">{source === "amazon" ? "Amazon" : "楽天"} {count.toLocaleString()}件</span>}
                     </p>
                   </div>
                 </Link>
@@ -187,16 +223,28 @@ export default async function Home() {
       {/* 3. カテゴリ */}
       <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-24 text-navy">
         <h2 className="text-xl font-black">種類で選ぶ</h2>
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-x-6">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/ranking/${cat.slug}`}
-              className="py-4 border-b border-border text-[15px] font-bold hover:border-navy transition-colors"
-            >
-              {categoryShortNames[cat.slug] ?? cat.name}
-            </Link>
-          ))}
+        <div className="mt-4 grid grid-cols-4 gap-x-2 gap-y-5 md:gap-6">
+          {categories.map((cat) => {
+            const image = allProducts.find((p) => p.slug === categoryImageSlugs[cat.slug])?.image_url;
+            return (
+              <Link key={cat.id} href={`/ranking/${cat.slug}`} className="group text-center">
+                <div className="relative aspect-square rounded-lg overflow-hidden bg-mist">
+                  {image && (
+                    <Image
+                      src={image}
+                      alt=""
+                      fill
+                      sizes="(max-width: 768px) 25vw, 230px"
+                      className="object-contain p-2 md:p-8 mix-blend-multiply"
+                    />
+                  )}
+                </div>
+                <span className="mt-2 block text-[9px] min-[360px]:text-[11px] md:text-base font-bold whitespace-nowrap group-hover:underline underline-offset-4">
+                  {categoryShortNames[cat.slug] ?? cat.name}
+                </span>
+              </Link>
+            );
+          })}
         </div>
       </section>
 
@@ -228,6 +276,26 @@ export default async function Home() {
             ))}
           </div>
         </Link>
+      </section>
+
+      {/* 5. 順位の決め方。/about の編集方針と同じ内容にする */}
+      <section className="border-t border-border">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-12 md:py-16 text-navy">
+          <h2 className="text-xl font-black">順位の決め方</h2>
+          <ul className="mt-4 grid md:grid-cols-3 gap-3 text-[15px] font-bold">
+            {["口コミの評価が高い順", "口コミが少ない商品は対象外", "広告料で順位は変えない"].map((t) => (
+              <li key={t} className="flex items-center gap-2">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path d="M3 9.5 7 13.5 15 5" />
+                </svg>
+                {t}
+              </li>
+            ))}
+          </ul>
+          <Link href="/about" className="mt-5 inline-block text-[13px] font-bold underline underline-offset-4">
+            運営者情報・編集方針
+          </Link>
+        </div>
       </section>
     </>
   );

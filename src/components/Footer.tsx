@@ -36,7 +36,7 @@ const footerLinks = [
 
 export function Footer() {
   return (
-    <footer className="bg-foreground text-white">
+    <footer className="bg-navy text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="mb-8">
           <Link href="/" className="inline-block">
@@ -68,7 +68,7 @@ export function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-12 pt-8 border-t border-white/20 text-center text-xs text-white/40">
+        <div className="mt-12 pt-8 border-t border-white/20 text-center text-xs text-white/60">
           <p className="mb-1 leading-relaxed">{AMAZON_ASSOCIATE_DISCLOSURE}</p>
           <p className="mb-4 leading-relaxed">{AFFILIATE_AD_DISCLOSURE}</p>
           <p className="mb-2">
