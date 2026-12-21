@@ -6,15 +6,19 @@ import { isUnisex } from "@/lib/brands";
 import { tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
 
-// ランキングの1商品。商品ページを開かなくても購入先へ進めるようにする。
+// ランキングや診断結果の1商品。商品ページを開かなくても購入先へ進めるようにする。
 export function RankingCard({
   product,
   rank,
   placement,
+  reason,
 }: {
   product: ProductWithRelations;
-  rank: number;
-  placement: "ranking" | "ranking_category";
+  /** 順位を出さない一覧（診断結果）では省略する */
+  rank?: number;
+  placement: "ranking" | "ranking_category" | "diagnosis";
+  /** 診断結果のおすすめ理由。あれば悩みの代わりに出す */
+  reason?: string;
 }) {
   const { rating, count, source } = effectiveRating(product);
   const keyword = `${product.brands?.name ?? ""} ${product.name}`;
@@ -22,8 +26,8 @@ export function RankingCard({
   const concerns = (product.concerns ?? []).flatMap((c) => tagInfo(c)?.short ?? []).slice(0, 2);
   // 総合は種類が混ざるので、何の商品かを先に出す
   const summary = [
-    placement === "ranking" ? product.categories?.name : null,
-    concerns.length > 0 ? `${concerns.join("・")}が気になる人に` : null,
+    placement !== "ranking_category" ? product.categories?.name : null,
+    reason ? null : concerns.length > 0 ? `${concerns.join("・")}が気になる人に` : null,
   ]
     .filter(Boolean)
     .join("｜");
@@ -33,13 +37,15 @@ export function RankingCard({
   return (
     <li className="bg-white border border-border rounded-lg p-3 md:p-5 text-navy md:flex md:items-center md:gap-6">
       <Link href={`/products/${product.slug}`} className="group flex flex-1 min-w-0 items-center gap-3 md:gap-6">
-        <span
-          className={`shrink-0 w-7 md:w-14 text-center font-black leading-none ${
-            rank <= 3 ? "text-[40px] md:text-5xl" : "text-2xl md:text-3xl"
-          } ${rank >= 10 ? "tracking-tighter" : ""}`}
-        >
-          {rank}
-        </span>
+        {rank != null && (
+          <span
+            className={`shrink-0 w-7 md:w-14 text-center font-black leading-none ${
+              rank <= 3 ? "text-[40px] md:text-5xl" : "text-2xl md:text-3xl"
+            } ${rank >= 10 ? "tracking-tighter" : ""}`}
+          >
+            {rank}
+          </span>
+        )}
         <div className="relative shrink-0 w-24 h-28 min-[360px]:w-28 min-[360px]:h-32 md:w-36 md:h-36 rounded-lg overflow-hidden bg-mist">
           {product.image_url && (
             <Image src={product.image_url} alt={product.name} fill sizes="144px" className="object-contain p-2 mix-blend-multiply" />
@@ -56,18 +62,21 @@ export function RankingCard({
             {product.name}
           </h3>
           {summary && <p className="mt-1 text-xs text-foreground-muted">{summary}</p>}
+          {reason && <p className="mt-1 text-[13px] font-bold leading-snug">{reason}</p>}
           {product.price != null && (
             <p className="mt-2 text-xl font-black leading-none">&yen;{product.price.toLocaleString()}</p>
           )}
-          <p className="mt-2 text-[13px]">
-            <span className="font-bold">★{rating}</span>
-            {count != null && (
-              <span className="ml-1 text-foreground-muted">
-                {source === "amazon" ? "Amazon" : "楽天"} {count.toLocaleString()}件
-              </span>
-            )}
-          </p>
-          {pro && <p className="hidden md:block mt-2 text-sm text-foreground-muted line-clamp-1">{pro}</p>}
+          {rating != null && (
+            <p className="mt-2 text-[13px]">
+              <span className="font-bold">★{rating}</span>
+              {count != null && (
+                <span className="ml-1 text-foreground-muted">
+                  {source === "amazon" ? "Amazon" : "楽天"} {count.toLocaleString()}件
+                </span>
+              )}
+            </p>
+          )}
+          {pro && !reason && <p className="hidden md:block mt-2 text-sm text-foreground-muted line-clamp-1">{pro}</p>}
         </div>
       </Link>
       <div className="mt-3 md:mt-0 flex md:flex-col gap-2 md:w-48 md:shrink-0">

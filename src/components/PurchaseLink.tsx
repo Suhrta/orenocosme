@@ -8,7 +8,7 @@ type Props = {
   className: string;
   product: string;
   destination: "rakuten" | "amazon";
-  placement: "sticky_bar" | "top" | "gift" | "ranking" | "ranking_category";
+  placement: "sticky_bar" | "top" | "gift" | "ranking" | "ranking_category" | "diagnosis";
   children: ReactNode;
 };
 

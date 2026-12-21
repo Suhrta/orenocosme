@@ -219,7 +219,7 @@ ${JSON.stringify(productList)}
     "firmness": 0-100の数値
   },
   "overall_score": 0-100の総合スコア,
-  "advice": "パーソナライズされたアドバイス。2文、合計80文字以内。フレンドリーな口調で。薬機法NGワード（治る、効果がある等）は避ける。",
+  "advice": "パーソナライズされたアドバイス。2文、合計80文字以内。フレンドリーな口調で。",
   "recommended_products": [
     {"slug": "商品のslug", "reason": "おすすめ理由（30文字以内）"},
     {"slug": "商品のslug", "reason": "おすすめ理由（30文字以内）"},
@@ -233,7 +233,12 @@ ${JSON.stringify(productList)}
 - 「洗顔のみ」→ 化粧水かオールインワンを追加推奨
 - 基本は「洗顔」「化粧水/乳液/オールインワン」のステップに沿って提案
 - 敏感肌の場合は低刺激な商品を優先
-- ユーザーの自由記述の内容を考慮したアドバイスと商品選定をする`;
+- ユーザーの自由記述の内容を考慮したアドバイスと商品選定をする
+
+表現のルール（skin_type_description・advice・reason のすべてで守る）：
+- 使わない言葉: 治る、治す、改善、予防、効く、効果、美白、落ち着く、最強、最高、No.1、一番、必ず、絶対
+- 肌の変化を約束しない。使い心地（さっぱり、しっとり等）、手軽さ、価格、向いている肌質で説明する
+- 良い例: 「さっぱり洗えて、テカりやすい肌に向く」「1本で済み、続けやすい価格」`;
 
     const message = await anthropic.messages.create({
       model: "claude-sonnet-4-6",
@@ -271,6 +276,10 @@ ${JSON.stringify(productList)}
       );
     }
 
+    // 指示しても断定的な表現が混ざることがあるため、該当する文は表示しない
+    const advice = removeNgSentences(result.advice) || "まずは毎日続けやすいケアから始めてみましょう。";
+    const description = removeNgSentences(result.skin_type_description ?? "");
+
     const recommendedSlugs = result.recommended_products
       .map((p) => p.slug)
       .filter((s): s is string => typeof s === "string");
@@ -285,15 +294,17 @@ ${JSON.stringify(productList)}
         const product = (recommendedProducts ?? []).find(
           (p) => p.slug === slug
         );
-        const reason =
-          result.recommended_products.find((r) => r.slug === slug)?.reason ??
-          "";
+        const reason = removeNgSentences(
+          result.recommended_products.find((r) => r.slug === slug)?.reason ?? ""
+        );
         return { product, reason };
       })
       .filter((item) => item.product != null);
 
     return NextResponse.json({
       ...result,
+      advice,
+      skin_type_description: description,
       recommended_products: productsWithReasons,
     });
   } catch (err) {
@@ -304,6 +315,18 @@ ${JSON.stringify(productList)}
       { status: 500 }
     );
   }
+}
+
+// --- 薬機法・景表法で問題になりやすい表現 ---
+const NG_EXPRESSION =
+  /治[るすりっ療]|完治|改善|予防|効[くき果能]|美白|落ち着[きく]|最強|最高|最安|No\.?\s?1|ナンバーワン|一番|必ず|絶対/i;
+
+/** NG表現を含む文だけを取り除く */
+function removeNgSentences(text: string): string {
+  return (text.match(/[^。！!？?]+[。！!？?]*/g) ?? [])
+    .filter((sentence) => !NG_EXPRESSION.test(sentence))
+    .join("")
+    .trim();
 }
 
 // --- 型ガード ---
