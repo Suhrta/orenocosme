@@ -26,12 +26,12 @@ export function ReviewDigestSection({
 
   return (
     <section id="reviews" className="mt-12 max-w-3xl scroll-mt-24">
-      <h2 className="text-xl font-bold text-foreground mb-1">{fullName(product)}の口コミ・評判まとめ</h2>
+      <h2 className="text-xl font-black mb-1">{fullName(product)}の口コミ・評判まとめ</h2>
       <p className="text-xs text-foreground-muted mb-6">{digest.source}</p>
 
       <div className="space-y-5">
         {digest.themes.map((t) => (
-          <div key={t.title} className="border-l-2 border-foreground pl-4">
+          <div key={t.title} className="border-l-2 border-navy pl-4">
             <h3 className="text-base font-bold text-foreground mb-1">
               <span className="text-xs font-medium text-foreground-muted mr-2">
                 {t.tone === "good" ? "良い口コミ" : "気になる点"}
@@ -59,7 +59,7 @@ export function ReviewDigestSection({
         ))}
       </div>
 
-      <h3 className="text-lg font-bold text-foreground mt-10 mb-3">使い方のよくある疑問</h3>
+      <h3 className="text-lg font-black mt-10 mb-3">使い方のよくある疑問</h3>
       <dl className="space-y-4">
         {digest.tips.map((t) => (
           <div key={t.q}>
@@ -69,10 +69,10 @@ export function ReviewDigestSection({
         ))}
       </dl>
 
-      <h3 className="text-lg font-bold text-foreground mt-10 mb-3">似た商品と比べる</h3>
+      <h3 className="text-lg font-black mt-10 mb-3">似た商品と比べる</h3>
       <div className="overflow-x-auto border border-border rounded-lg">
         <table className="w-full text-sm">
-          <thead className="bg-background-secondary text-xs text-foreground-muted">
+          <thead className="bg-mist text-xs text-foreground-muted">
             <tr>
               <th scope="col" className="px-3 py-2 text-left font-medium">商品</th>
               <th scope="col" className="px-3 py-2 text-right font-medium">価格</th>
