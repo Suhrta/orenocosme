@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import type { ProductWithRelations } from "@/lib/types";
-import { RadarScoreChart } from "@/components/RadarScoreChart";
+import { RankingCard } from "@/components/RankingCard";
 
 type Step = 1 | 2 | 3 | 4 | 5 | 6;
 
@@ -59,6 +58,61 @@ const budgetOptions = [
   "5,000円以上",
 ];
 
+const primaryButton =
+  "w-full flex items-center justify-center py-5 bg-cta text-navy text-xl font-black rounded-lg hover:opacity-90 transition-opacity disabled:opacity-40 disabled:cursor-not-allowed";
+const outlineButton =
+  "w-full flex items-center justify-center py-4 border-2 border-navy text-navy font-black rounded-lg hover:bg-navy hover:text-white transition-colors";
+
+function Options({
+  options,
+  selected,
+  onSelect,
+}: {
+  options: string[];
+  selected: string[];
+  onSelect: (option: string) => void;
+}) {
+  return (
+    <div className="space-y-3">
+      {options.map((option) => (
+        <button
+          key={option}
+          onClick={() => onSelect(option)}
+          aria-pressed={selected.includes(option)}
+          className={`w-full text-left px-5 py-5 rounded-lg border-2 text-base font-bold transition-colors ${
+            selected.includes(option)
+              ? "border-navy bg-navy text-white"
+              : "border-border bg-white text-navy hover:border-navy"
+          }`}
+        >
+          {option}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const waitSteps = ["回答を確認しています", "合う商品をしぼり込んでいます", "3点を選んでいます"];
+
+function Waiting() {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setIndex((i) => Math.min(i + 1, waitSteps.length - 1)), 3000);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <div className="min-h-[70vh] bg-navy text-white flex flex-col items-center justify-center px-5">
+      <p className="text-2xl md:text-4xl font-black text-center" role="status">
+        {waitSteps[index]}
+      </p>
+      <div className="mt-8 w-full max-w-xs h-2 bg-white/20 rounded-full overflow-hidden">
+        <div className="diagnosis-wait h-full bg-white rounded-full" />
+      </div>
+      <p className="mt-4 text-[13px] text-white/70">10秒ほどかかります</p>
+    </div>
+  );
+}
+
 export default function DiagnosisPage() {
   const [step, setStep] = useState<Step>(1);
   const [skinType, setSkinType] = useState("");
@@ -70,8 +124,6 @@ export default function DiagnosisPage() {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<DiagnosisResult | null>(null);
   const [error, setError] = useState("");
-
-  const progress = result ? 100 : ((step - 1) / TOTAL_STEPS) * 100;
 
   function selectSingle(value: string, setter: (v: string) => void) {
     setter(value);
@@ -110,6 +162,7 @@ export default function DiagnosisPage() {
       if (!res.ok) throw new Error("診断に失敗しました");
       const data = await res.json();
       setResult(data);
+      window.scrollTo({ top: 0, behavior: "instant" });
     } catch {
       setError("いま診断が使えません。ランキングから選べます。");
     } finally {
@@ -130,7 +183,7 @@ export default function DiagnosisPage() {
   }
 
   function handleShare() {
-    const text = `AI肌診断の結果：${result?.skin_type}（総合スコア ${result?.overall_score}/100）\nあなたも診断してみよう！`;
+    const text = `AI肌診断の結果：${result?.skin_type}\nあなたも診断してみよう！`;
     const url = "https://oreno-cosme.com/diagnosis";
     window.open(
       `https://x.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`,
@@ -138,379 +191,167 @@ export default function DiagnosisPage() {
     );
   }
 
-  if (loading) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center">
-        <div className="w-12 h-12 border-3 border-border border-t-foreground rounded-full animate-spin mb-6" />
-        <p className="text-lg font-bold text-foreground mb-2">AIが分析中...</p>
-        <p className="text-sm text-foreground-muted">
-          あなたに最適なスキンケアを診断しています
-        </p>
-      </div>
-    );
-  }
+  if (loading) return <Waiting />;
 
   if (result) {
+    const scores = [
+      { label: "水分量", score: result.scores.moisture },
+      { label: "皮脂バランス", score: result.scores.oil_balance },
+      { label: "キメ", score: result.scores.texture },
+      { label: "ハリ・弾力", score: result.scores.firmness },
+    ];
     return (
-      <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10">
-        <h1 className="text-2xl font-bold text-foreground mb-8 text-center">
-          AI肌診断結果
-        </h1>
+      <>
+        <section className="bg-navy text-white">
+          <div className="max-w-2xl mx-auto px-5 sm:px-6 py-8 md:py-14">
+            <h1 className="font-black leading-tight">
+              <span className="block text-base md:text-xl">あなたの肌は</span>
+              <span className="text-[40px] md:text-6xl">{result.skin_type}</span>
+            </h1>
+            <p className="mt-4 text-[15px] leading-relaxed">{result.advice}</p>
+          </div>
+        </section>
 
-        {/* Skin Type */}
-        <div className="text-center mb-8">
-          <span className="inline-block text-xs font-medium px-3 py-1 bg-foreground text-white rounded-full mb-3">
-            あなたの肌タイプ
-          </span>
-          <p className="text-3xl font-bold text-foreground mb-2">
-            {result.skin_type}
-          </p>
-          <p className="text-sm text-foreground-muted">
-            {result.skin_type_description}
-          </p>
-        </div>
+        <div className="max-w-2xl mx-auto px-4 sm:px-6 py-10 text-navy">
+          {result.recommended_products.length > 0 && (
+            <>
+              <h2 className="text-xl font-black">あなたに合う{result.recommended_products.length}点</h2>
+              <ol className="mt-4 space-y-3">
+                {result.recommended_products.map(({ product, reason }) => (
+                  <RankingCard key={product.slug} product={product} reason={reason} placement="diagnosis" />
+                ))}
+              </ol>
+            </>
+          )}
+          <Link href="/ranking" className={`mt-6 ${outlineButton}`}>
+            ランキングも見る
+          </Link>
 
-        {/* Overall Score */}
-        <div className="flex items-baseline justify-center gap-1 mb-8">
-          <span className="text-sm text-foreground-muted mr-2">総合スコア</span>
-          <span className="text-5xl font-bold text-foreground">
-            {result.overall_score}
-          </span>
-          <span className="text-sm text-foreground-muted">/100</span>
-        </div>
-
-        {/* Radar Chart */}
-        <div className="bg-white border border-border rounded-lg p-6 mb-8">
-          <RadarScoreChart scores={result.scores} size={260} fontSize={13} />
-          <div className="flex justify-center gap-6 mt-2">
-            {[
-              { label: "水分量", score: result.scores.moisture },
-              { label: "皮脂バランス", score: result.scores.oil_balance },
-              { label: "キメ", score: result.scores.texture },
-              { label: "ハリ・弾力", score: result.scores.firmness },
-            ].map((item) => (
-              <div key={item.label} className="text-center">
-                <p className="text-xs text-foreground-muted">{item.label}</p>
-                <p className="text-sm font-bold text-foreground">{item.score}</p>
+          <h2 className="mt-14 text-xl font-black">肌のめやす</h2>
+          <dl className="mt-4 space-y-3">
+            {scores.map((item) => (
+              <div key={item.label} className="flex items-center gap-3">
+                <dt className="w-24 shrink-0 text-[13px] font-bold">{item.label}</dt>
+                <dd className="flex flex-1 items-center gap-3">
+                  <span className="flex-1 h-2 bg-mist rounded-full overflow-hidden" aria-hidden="true">
+                    <span
+                      className="block h-full bg-navy rounded-full"
+                      style={{ width: `${Math.min(100, Math.max(0, item.score))}%` }}
+                    />
+                  </span>
+                  <span className="w-8 text-right font-black">{item.score}</span>
+                </dd>
               </div>
             ))}
-          </div>
-        </div>
-
-        {/* Advice */}
-        <div className="bg-white border border-border rounded-lg p-6 mb-8">
-          <h2 className="text-base font-bold text-foreground mb-3 flex items-center gap-2">
-            <svg
-              width="20"
-              height="20"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-            >
-              <path d="M8 21h8M12 17v4M3.2 14.2l2.5-2.5M20.8 14.2l-2.5-2.5M18 8A6 6 0 0 0 6 8c0 4 3 6 3 8h6c0-2 3-4 3-8z" />
-            </svg>
-            AIアドバイス
-          </h2>
-          <p className="text-sm text-foreground-muted leading-relaxed whitespace-pre-line">
-            {result.advice}
+          </dl>
+          <p className="mt-4 text-[11px] text-foreground-muted">
+            回答をもとにAIが出した目安です。肌を測定した数値や、医療上の診断ではありません。
           </p>
-        </div>
 
-        {/* Recommended Products */}
-        {result.recommended_products.length > 0 && (
-          <div className="mb-8">
-            <h2 className="text-base font-bold text-foreground mb-4">
-              おすすめ商品
-            </h2>
-            <div className="space-y-4">
-              {result.recommended_products.map(({ product, reason }) => (
-                <Link
-                  key={product.slug}
-                  href={`/products/${product.slug}`}
-                  className="flex gap-4 bg-white border border-border rounded-lg p-4 hover:shadow-md transition-shadow"
-                >
-                  <div className="w-20 h-20 bg-background-secondary rounded-lg shrink-0 relative overflow-hidden">
-                    {product.image_url ? (
-                      <Image
-                        src={product.image_url}
-                        alt={product.name}
-                        fill
-                        sizes="80px"
-                        className="object-contain p-2"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <div className="w-8 h-12 bg-border rounded" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    {product.brands && (
-                      <p className="text-xs text-foreground-muted">
-                        {product.brands.name}
-                      </p>
-                    )}
-                    <h3 className="text-sm font-bold text-foreground mb-1 line-clamp-1">
-                      {product.name}
-                    </h3>
-                    <p className="text-xs text-foreground-muted line-clamp-2">
-                      {reason}
-                    </p>
-                    {product.price != null && (
-                      <p className="text-sm font-bold text-foreground mt-1">
-                        &yen;{product.price.toLocaleString()}
-                      </p>
-                    )}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Actions */}
-        <div className="flex flex-col sm:flex-row gap-3 mb-6">
-          <button
-            onClick={reset}
-            className="flex-1 px-6 py-3 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors text-sm"
-          >
-            もう一度診断する
-          </button>
-          <button
-            onClick={handleShare}
-            className="flex-1 px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm flex items-center justify-center gap-2"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-            Xでシェア
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="max-w-xl mx-auto px-4 sm:px-6 py-10">
-      {/* Progress Bar */}
-      <div className="mb-8">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-xs text-foreground-muted">
-            質問 {step} / {TOTAL_STEPS}
-          </span>
-          <span className="text-xs text-foreground-muted">
-            {Math.round(progress)}%
-          </span>
-        </div>
-        <div className="h-1.5 bg-background-secondary rounded-full overflow-hidden">
-          <div
-            className="h-full bg-foreground rounded-full transition-all duration-300"
-            style={{ width: `${progress}%` }}
-          />
-        </div>
-      </div>
-
-      {/* Step 1 */}
-      {step === 1 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">肌質</h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            洗顔後、何もつけずに30分経つと肌はどうなりますか？
-          </p>
-          <div className="space-y-3">
-            {skinTypeOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => selectSingle(option, setSkinType)}
-                className={`w-full text-left px-5 py-4 rounded-lg border text-sm transition-colors ${
-                  skinType === option
-                    ? "border-foreground bg-foreground text-white font-medium"
-                    : "border-border bg-white text-foreground hover:border-foreground"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Step 2 */}
-      {step === 2 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">
-            肌の悩み
-          </h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            気になる肌悩みを選んでください（複数選択可）
-          </p>
-          <div className="space-y-3 mb-6">
-            {concernOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => toggleConcern(option)}
-                className={`w-full text-left px-5 py-4 rounded-lg border text-sm transition-colors ${
-                  concerns.includes(option)
-                    ? "border-foreground bg-foreground text-white font-medium"
-                    : "border-border bg-white text-foreground hover:border-foreground"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-          <button
-            onClick={() => {
-              if (concerns.length > 0) setStep(3);
-            }}
-            disabled={concerns.length === 0}
-            className="w-full px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm disabled:opacity-40 disabled:cursor-not-allowed"
-          >
-            次へ
-          </button>
-        </div>
-      )}
-
-      {/* Step 3 */}
-      {step === 3 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">年代</h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            年代を教えてください
-          </p>
-          <div className="space-y-3">
-            {ageOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => selectSingle(option, setAge)}
-                className={`w-full text-left px-5 py-4 rounded-lg border text-sm transition-colors ${
-                  age === option
-                    ? "border-foreground bg-foreground text-white font-medium"
-                    : "border-border bg-white text-foreground hover:border-foreground"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Step 4 */}
-      {step === 4 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">
-            現在のスキンケア
-          </h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            今のスキンケアは？
-          </p>
-          <div className="space-y-3">
-            {currentCareOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => selectSingle(option, setCurrentCare)}
-                className={`w-full text-left px-5 py-4 rounded-lg border text-sm transition-colors ${
-                  currentCare === option
-                    ? "border-foreground bg-foreground text-white font-medium"
-                    : "border-border bg-white text-foreground hover:border-foreground"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Step 5 */}
-      {step === 5 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">月の予算</h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            スキンケアにかけられる月予算は？
-          </p>
-          <div className="space-y-3">
-            {budgetOptions.map((option) => (
-              <button
-                key={option}
-                onClick={() => selectSingle(option, setBudget)}
-                className={`w-full text-left px-5 py-4 rounded-lg border text-sm transition-colors ${
-                  budget === option
-                    ? "border-foreground bg-foreground text-white font-medium"
-                    : "border-border bg-white text-foreground hover:border-foreground"
-                }`}
-              >
-                {option}
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Step 6 */}
-      {step === 6 && (
-        <div>
-          <h1 className="text-xl font-bold text-foreground mb-2">
-            自由記述（任意）
-          </h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            肌の悩みや気になることがあれば自由に書いてください
-          </p>
-          <textarea
-            value={freeText}
-            onChange={(e) => setFreeText(e.target.value.slice(0, 200))}
-            rows={3}
-            maxLength={200}
-            className="w-full px-4 py-3 border border-border rounded-lg text-sm text-foreground bg-white resize-none focus:outline-none focus:border-foreground transition-colors"
-            placeholder="例：最近ヒゲ剃り後に肌が荒れやすい..."
-          />
-          <p className="text-xs text-foreground-muted text-right mt-1 mb-6">
-            {freeText.length}/200
-          </p>
-          {error && (
-            <div className="mb-4 p-4 bg-background-secondary rounded-lg">
-              <p className="text-sm font-bold text-foreground">{error}</p>
-              <Link
-                href="/ranking"
-                className="mt-3 flex items-center justify-between px-5 py-4 bg-white border border-foreground text-foreground font-bold rounded-lg"
-              >
-                ランキングから選ぶ
-                <span aria-hidden="true">→</span>
-              </Link>
-            </div>
-          )}
-          <div className="flex flex-col gap-3">
-            <button
-              onClick={submitDiagnosis}
-              className="w-full px-6 py-3 bg-foreground text-white font-medium rounded hover:bg-foreground/90 transition-colors text-sm"
-            >
-              診断する
+          <div className="mt-10 grid grid-cols-2 gap-3 text-sm">
+            <button onClick={reset} className={outlineButton}>
+              もう一度
+            </button>
+            <button onClick={handleShare} className={outlineButton}>
+              Xでシェア
             </button>
           </div>
         </div>
-      )}
+      </>
+    );
+  }
 
-      {/* Back button */}
-      {step > 1 && (
-        <button
-          onClick={() => setStep((s) => (s - 1) as Step)}
-          className="mt-6 text-sm text-foreground-muted hover:text-foreground transition-colors flex items-center gap-1"
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
+  const questions: Record<Step, string> = {
+    1: "洗顔して30分後、\n何もつけない肌は？",
+    2: "気になる悩みは？\n（いくつでも）",
+    3: "年代は？",
+    4: "今のスキンケアは？",
+    5: "月の予算は？",
+    6: "ほかに\n気になることは？",
+  };
+
+  return (
+    <>
+      <section className="bg-navy text-white">
+        <div className="max-w-xl mx-auto px-5 sm:px-6 py-6 md:py-10">
+          <div className="flex items-baseline justify-between">
+            <h1 className="text-base font-black">6問で肌診断</h1>
+            <span className="text-[13px] text-white/70">
+              {step} / {TOTAL_STEPS}
+            </span>
+          </div>
+          <div className="mt-3 h-2 bg-white/20 rounded-full overflow-hidden">
+            <div
+              className="h-full bg-white rounded-full transition-all duration-300"
+              style={{ width: `${(step / TOTAL_STEPS) * 100}%` }}
+            />
+          </div>
+          <h2 className="mt-6 min-h-[2lh] text-[28px] md:text-4xl font-black leading-tight whitespace-pre-line">
+            {questions[step]}
+          </h2>
+        </div>
+      </section>
+
+      <div className="max-w-xl mx-auto px-4 sm:px-6 py-6 md:py-10">
+        {step === 1 && (
+          <Options options={skinTypeOptions} selected={[skinType]} onSelect={(o) => selectSingle(o, setSkinType)} />
+        )}
+        {step === 2 && (
+          <>
+            <Options options={concernOptions} selected={concerns} onSelect={toggleConcern} />
+            <button onClick={() => setStep(3)} disabled={concerns.length === 0} className={`mt-6 ${primaryButton}`}>
+              次へ
+            </button>
+          </>
+        )}
+        {step === 3 && <Options options={ageOptions} selected={[age]} onSelect={(o) => selectSingle(o, setAge)} />}
+        {step === 4 && (
+          <Options
+            options={currentCareOptions}
+            selected={[currentCare]}
+            onSelect={(o) => selectSingle(o, setCurrentCare)}
+          />
+        )}
+        {step === 5 && (
+          <Options options={budgetOptions} selected={[budget]} onSelect={(o) => selectSingle(o, setBudget)} />
+        )}
+        {step === 6 && (
+          <>
+            {error && (
+              <div className="mb-6 p-4 bg-mist rounded-lg">
+                <p className="text-sm font-bold text-navy">{error}</p>
+                <Link href="/ranking" className={`mt-3 bg-white ${outlineButton}`}>
+                  ランキングから選ぶ
+                </Link>
+              </div>
+            )}
+            <button onClick={submitDiagnosis} className={primaryButton}>
+              {freeText.trim() ? "この内容で診断する" : "書かずに診断する"}
+            </button>
+            <label htmlFor="free-text" className="mt-8 block text-[13px] font-bold text-navy">
+              書くと、より合う商品を選べます（任意）
+            </label>
+            <textarea
+              id="free-text"
+              value={freeText}
+              onChange={(e) => setFreeText(e.target.value.slice(0, 200))}
+              rows={3}
+              maxLength={200}
+              className="mt-2 w-full px-4 py-3 border-2 border-border rounded-lg text-base text-navy bg-white resize-none focus:outline-none focus:border-navy transition-colors"
+              placeholder="例：ヒゲ剃り後に肌が荒れやすい"
+            />
+          </>
+        )}
+
+        {step > 1 && (
+          <button
+            onClick={() => setStep((s) => (s - 1) as Step)}
+            className="mt-6 py-2 text-sm font-bold text-foreground-muted hover:text-navy transition-colors"
           >
-            <path d="M19 12H5M12 19l-7-7 7-7" />
-          </svg>
-          前の質問に戻る
-        </button>
-      )}
-    </div>
+            ← 前の質問に戻る
+          </button>
+        )}
+      </div>
+    </>
   );
 }
