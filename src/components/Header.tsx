@@ -17,7 +17,7 @@ export function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[#F7F7F7]/80 backdrop-blur-md border-b border-border">
+    <header className="sticky top-0 z-50 bg-navy text-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-20">
           <Link href="/" className="flex items-center gap-2 leading-tight">
@@ -26,12 +26,13 @@ export function Header() {
               alt=""
               width={32}
               height={32}
+              className="brightness-0 invert"
             />
             <div className="flex flex-col">
-              <span className="text-2xl font-bold tracking-tight text-foreground font-brush">
+              <span className="text-2xl font-bold tracking-tight font-brush">
                 オレのコスメ
               </span>
-              <span className="text-xs text-foreground-muted tracking-wide">
+              <span className="text-xs text-white/70 tracking-wide">
                 メンズコスメ総合サイト
               </span>
             </div>
@@ -42,7 +43,7 @@ export function Header() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-sm font-medium text-foreground hover:text-foreground-muted transition-colors"
+                className="text-sm font-medium hover:text-white/70 transition-colors"
               >
                 {item.label}
               </Link>
@@ -50,7 +51,7 @@ export function Header() {
           </nav>
 
           <button
-            className="lg:hidden p-2 text-foreground"
+            className="lg:hidden p-2"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label="メニュー"
           >
@@ -82,13 +83,13 @@ export function Header() {
       </div>
 
       {mobileOpen && (
-        <div className="lg:hidden border-t border-border bg-[#F7F7F7]/95 backdrop-blur-md">
+        <div className="lg:hidden border-t border-white/20 bg-navy">
           <div className="px-4 py-4 space-y-3">
             {navItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
-                className="block text-sm font-medium text-foreground py-2"
+                className="block text-sm font-medium py-2"
                 onClick={() => setMobileOpen(false)}
               >
                 {item.label}

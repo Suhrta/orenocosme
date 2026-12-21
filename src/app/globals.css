@@ -19,8 +19,8 @@
   --color-navy: #0b1f3f;
   --color-cta: #ffd800; /* 一番押してほしいボタンだけに使う */
   --color-mist: #e8f2f8; /* 商品写真の背景だけに使う */
-  --font-sans: var(--font-noto-sans-jp);
-  --font-brush: var(--font-zen-antique);
+  --font-sans: "Noto Sans JP Variable", sans-serif;
+  --font-brush: "Zen Antique", serif;
 }
 
 body {

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP, Zen_Antique } from "next/font/google";
 import Script from "next/script";
 import { Analytics } from "@vercel/analytics/next";
+// next/font/google はビルドのたびに Google から取得し、失敗するとデプロイごと止まるため、npm のフォントを使う
+import "@fontsource-variable/noto-sans-jp";
+import "@fontsource/zen-antique";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { PrNotice } from "@/components/PrNotice";
@@ -9,18 +11,6 @@ import { Footer } from "@/components/Footer";
 import { AffiliateClickTracker } from "@/components/AffiliateClickTracker";
 
 const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
-
-const notoSansJP = Noto_Sans_JP({
-  variable: "--font-noto-sans-jp",
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "900"],
-});
-
-const zenAntique = Zen_Antique({
-  variable: "--font-zen-antique",
-  subsets: ["latin"],
-  weight: "400",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://oreno-cosme.com"),
@@ -54,7 +44,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="ja" className={`${notoSansJP.variable} ${zenAntique.variable} antialiased`}>
+    <html lang="ja" className="antialiased">
       <head>
         {GA_ID && (
           <>
