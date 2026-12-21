@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { isUnisex } from "@/lib/brands";
 import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
@@ -48,18 +49,6 @@ const jsonLd = {
 // 条件は画面にも表示しているので、変えると表示も変わる。
 const PICK_MIN_PRICE = 3000;
 const PICK_MIN_REVIEWS = 100;
-// 男女兼用のブランド。DB に区別が無いためここで持つ。兼用ブランドを DB に追加したらここにも足す。
-const UNISEX_BRAND_SLUGS = new Set([
-  "aesop",
-  "cosrx",
-  "curel",
-  "doctor-ci-labo",
-  "fancl",
-  "kiehls",
-  "muji",
-  "proactiv",
-  "yunth",
-]);
 
 /** 評価順の商品から、条件を満たすものを1ブランド1点で3つ選ぶ */
 function pickTop3(ranked: ProductWithRelations[]): ProductWithRelations[] {
@@ -67,7 +56,7 @@ function pickTop3(ranked: ProductWithRelations[]): ProductWithRelations[] {
   return ranked
     .filter((p) => {
       if ((p.price ?? 0) < PICK_MIN_PRICE || (effectiveRating(p).count ?? 0) < PICK_MIN_REVIEWS) return false;
-      if (!p.brands || UNISEX_BRAND_SLUGS.has(p.brands.slug) || brands.has(p.brand_id)) return false;
+      if (isUnisex(p) || brands.has(p.brand_id)) return false;
       brands.add(p.brand_id);
       return true;
     })
