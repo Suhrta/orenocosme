@@ -19,6 +19,7 @@ const footerLinks = [
       { label: "コラム", href: "/articles" },
       { label: "ブランド一覧", href: "/brands" },
       { label: "特集", href: "/features" },
+      { label: "彼氏・夫へのギフト", href: "/gift" },
       { label: "肌質・悩みから探す", href: "/concerns" },
     ],
   },

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { supabase } from "@/lib/supabase";
 import { features } from "@/lib/features";
+import { GIFT_UPDATED_AT } from "@/lib/gift";
 import { ALL_TAG_KEYS } from "@/lib/tags";
 import { getComparePairs } from "@/lib/compare";
 
@@ -41,6 +42,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(),
       changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/gift`,
+      lastModified: new Date(GIFT_UPDATED_AT),
+      changeFrequency: "weekly",
+      priority: 0.8,
     },
     {
       url: `${BASE_URL}/brands`,
