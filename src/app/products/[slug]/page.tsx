@@ -8,6 +8,7 @@ import {
   getArticles,
   getRankedProducts,
 } from "@/lib/data";
+import { PurchaseLink } from "@/components/PurchaseLink";
 import { ProductCard } from "@/components/ProductCard";
 import { ReviewDigestSection } from "@/components/ReviewDigestSection";
 import { reviewDigests } from "@/lib/reviewDigests";
@@ -71,6 +72,9 @@ export default async function ProductDetailPage(
   const digest = reviewDigests[product.slug];
 
   const productUrl = `https://oreno-cosme.com/products/${product.slug}`;
+  const keyword = `${brand?.name ?? ""} ${product.name}`;
+  const rakutenUrl = buildRakutenUrl({ keyword, url: product.affiliate_links?.rakuten });
+  const amazonUrl = buildAmazonUrl({ keyword, url: product.affiliate_links?.amazon });
 
   const [allProducts, allArticles, rankedInCategory, comparePairs] = await Promise.all([
     getProducts(),
@@ -188,7 +192,7 @@ export default async function ProductDetailPage(
         </nav>
       </div>
 
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-28 md:pb-16">
         <div className="grid md:grid-cols-2 gap-12">
           <div className="aspect-square bg-background-secondary rounded-lg flex items-center justify-center p-8 relative overflow-hidden">
             {product.image_url ? (
@@ -344,28 +348,26 @@ export default async function ProductDetailPage(
                   公式サイトで購入
                 </a>
               )}
-              <a
-                href={buildRakutenUrl({
-                  keyword: `${brand?.name ?? ""} ${product.name}`,
-                  url: product.affiliate_links?.rakuten,
-                })}
-                target="_blank"
+              <PurchaseLink
+                href={rakutenUrl}
                 rel="nofollow sponsored noopener"
                 className="flex-1 inline-flex items-center justify-center px-6 py-3 bg-[#BF0000] text-white font-medium rounded hover:bg-[#A00000] transition-colors text-sm"
+                product={product.slug}
+                destination="rakuten"
+                placement="top"
               >
                 楽天市場で購入
-              </a>
-              <a
-                href={buildAmazonUrl({
-                  keyword: `${brand?.name ?? ""} ${product.name}`,
-                  url: product.affiliate_links?.amazon,
-                })}
-                target="_blank"
+              </PurchaseLink>
+              <PurchaseLink
+                href={amazonUrl}
                 rel="sponsored nofollow noopener"
                 className="flex-1 inline-flex items-center justify-center px-6 py-3 border border-foreground text-foreground font-medium rounded hover:bg-foreground hover:text-white transition-colors text-sm"
+                product={product.slug}
+                destination="amazon"
+                placement="top"
               >
                 Amazonで購入
-              </a>
+              </PurchaseLink>
             </div>
 
             {(product.skin_types?.length > 0 || product.concerns?.length > 0) && (
@@ -547,6 +549,30 @@ export default async function ProductDetailPage(
           </Link>
         </nav>
       </section>
+
+      {/* スマホ用の固定購入バー（md以上では非表示） */}
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-border px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] flex gap-2">
+        <PurchaseLink
+          href={rakutenUrl}
+          rel="nofollow sponsored noopener"
+          className="flex-1 inline-flex items-center justify-center py-3 bg-[#BF0000] text-white font-medium rounded text-sm"
+          product={product.slug}
+          destination="rakuten"
+          placement="sticky_bar"
+        >
+          楽天市場で購入
+        </PurchaseLink>
+        <PurchaseLink
+          href={amazonUrl}
+          rel="sponsored nofollow noopener"
+          className="flex-1 inline-flex items-center justify-center py-3 border border-foreground text-foreground font-medium rounded text-sm"
+          product={product.slug}
+          destination="amazon"
+          placement="sticky_bar"
+        >
+          Amazonで購入
+        </PurchaseLink>
+      </div>
     </>
   );
 }
