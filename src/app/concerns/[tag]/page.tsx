@@ -13,6 +13,9 @@ export function generateStaticParams() {
   return ALL_TAG_KEYS.map((tag) => ({ tag }));
 }
 
+// 種類ごとに最初から見せる件数。残りは「もっと見る」で開く
+const VISIBLE_COUNT = 4;
+
 const hasTag = (p: ProductWithRelations, tag: string) =>
   p.skin_types?.includes(tag) || p.concerns?.includes(tag);
 
@@ -86,33 +89,28 @@ export default async function ConcernPage(props: PageProps<"/concerns/[tag]">) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
 
-      <section className="bg-background-secondary py-10 md:py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="text-xs text-foreground-muted mb-4">
-            <Link href="/" className="hover:text-foreground">トップ</Link>
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <nav className="mb-5 text-xs text-white/70">
+            <Link href="/" className="hover:text-white">トップ</Link>
             <span className="mx-1.5">/</span>
-            <Link href="/concerns" className="hover:text-foreground">肌質・悩みから探す</Link>
+            <Link href="/concerns" className="hover:text-white">肌質・悩みから探す</Link>
           </nav>
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-3">
-            {info.kind === "skin" ? `${info.label}の男性におすすめのメンズスキンケア` : `メンズの「${info.label}」におすすめのスキンケア`}
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">
+            {info.kind === "skin" ? `${info.label}の男性に` : `メンズの「${info.label}」に`}
+            <br />
+            おすすめのスキンケア
           </h1>
-          <p className="text-sm md:text-base text-foreground-muted leading-relaxed max-w-3xl">
-            {info.desc}人に向けて、{info.label}
-            {info.kind === "skin" ? "に合う" : "のケアに向いた"}
-            メンズコスメを{sections.length}カテゴリ・{tagged.length}商品から選びました。各カテゴリとも、Amazon・楽天の口コミ評価が高い順に並べています。
-          </p>
-          <p className="text-xs text-foreground-muted mt-3">
-            ※ 肌質・悩みとの相性は、商品の特徴や口コミをもとに当サイトで分類したものです。効果を保証するものではありません。
-          </p>
+          <p className="mt-3 text-[13px] text-white/70">口コミ評価が高い順・{tagged.length}商品</p>
           {sections.length > 1 && (
             <div className="flex flex-wrap gap-2 mt-5">
               {sections.map((s) => (
                 <a
                   key={s.category.id}
                   href={`#${s.category.slug}`}
-                  className="text-xs px-3 py-1.5 bg-white border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+                  className="px-4 py-2 text-sm font-bold border border-white/60 rounded-full hover:bg-white hover:text-navy transition-colors"
                 >
-                  {s.category.name}（{s.items.length}）
+                  {s.category.name}
                 </a>
               ))}
             </div>
@@ -121,50 +119,69 @@ export default async function ConcernPage(props: PageProps<"/concerns/[tag]">) {
       </section>
 
       {sections.map((s) => (
-        <section key={s.category.id} id={s.category.slug} className="py-10 scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-end justify-between mb-5">
+        <section key={s.category.id} id={s.category.slug} className="pt-10 pb-4 scroll-mt-16">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-end justify-between mb-4">
               <div>
-                <h2 className="text-xl md:text-2xl font-bold text-foreground">
-                  {info.label}{info.kind === "skin" ? "向けの" : "におすすめの"}{s.category.name}
+                <h2 className="text-2xl md:text-3xl font-black text-navy">
+                  {s.category.name}
                 </h2>
-                <div className="w-10 h-[3px] bg-foreground mt-2" />
               </div>
-              <Link href={`/ranking/${s.category.slug}`} className="text-sm text-foreground-muted hover:text-foreground">
-                {s.category.name}ランキング →
+              <Link href={`/ranking/${s.category.slug}`} className="text-sm text-foreground-muted hover:text-navy">
+                ランキング →
               </Link>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {s.items.map((p) => (
-                <ProductCard key={p.id} product={p} />
-              ))}
-            </div>
+            <CardGrid items={s.items.slice(0, VISIBLE_COUNT)} />
+            {s.items.length > VISIBLE_COUNT && (
+              <details className="mt-4">
+                <summary className="flex items-center justify-center py-4 border-2 border-navy text-navy font-black rounded-lg cursor-pointer list-none [&::-webkit-details-marker]:hidden hover:bg-navy hover:text-white transition-colors">
+                  もっと見る（あと{s.items.length - VISIBLE_COUNT}点）
+                </summary>
+                <div className="mt-4">
+                  <CardGrid items={s.items.slice(VISIBLE_COUNT)} />
+                </div>
+              </details>
+            )}
           </div>
         </section>
       ))}
 
-      <section className="bg-background-secondary py-10 md:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <p className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-10 text-[11px] text-foreground-muted">
+        肌質・悩みとの相性は、商品の特徴や口コミをもとに当サイトで分類したものです。効果を保証するものではありません。
+      </p>
+
+      <section className="bg-mist py-10 md:py-14">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div>
-            <h2 className="text-base font-bold text-foreground mb-3">
+            <h2 className="text-base font-black text-navy mb-3">
               {info.kind === "skin" ? "ほかの肌質から探す" : "ほかの悩みから探す"}
             </h2>
             <TagLinks keys={siblings} />
           </div>
           <div>
-            <h2 className="text-base font-bold text-foreground mb-3">
+            <h2 className="text-base font-black text-navy mb-3">
               {info.kind === "skin" ? "悩みから探す" : "肌質から探す"}
             </h2>
             <TagLinks keys={others} />
           </div>
           <div className="pt-2">
-            <Link href="/diagnosis" className="inline-flex items-center px-6 py-3 bg-foreground text-white text-sm font-medium rounded hover:bg-foreground/90 transition-colors">
-              自分の肌質がわからない人は 無料AI肌診断へ
+            <Link href="/diagnosis" className="flex items-center justify-center py-5 bg-cta text-navy text-base md:text-xl font-black rounded-lg hover:opacity-90 transition-opacity">
+              肌質がわからない人は、6問で肌診断
             </Link>
           </div>
         </div>
       </section>
     </>
+  );
+}
+
+function CardGrid({ items }: { items: ProductWithRelations[] }) {
+  return (
+    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {items.map((p) => (
+        <ProductCard key={p.id} product={p} />
+      ))}
+    </div>
   );
 }
 
@@ -178,7 +195,7 @@ function TagLinks({ keys }: { keys: readonly string[] }) {
           <Link
             key={k}
             href={`/concerns/${k}`}
-            className="text-sm px-4 py-2 bg-white border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+            className="text-sm px-4 py-2 bg-white border border-border rounded-full text-navy hover:border-navy transition-colors"
           >
             {t.label}
           </Link>

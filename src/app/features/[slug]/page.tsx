@@ -87,40 +87,37 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
       )}
 
-      <section className="bg-background-secondary py-10 md:py-14">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-          <nav className="text-xs text-foreground-muted mb-4">
-            <Link href="/" className="hover:text-foreground">トップ</Link>
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <nav className="mb-5 text-xs text-white/70">
+            <Link href="/" className="hover:text-white">トップ</Link>
             <span className="mx-1.5">/</span>
-            <Link href="/features" className="hover:text-foreground">特集</Link>
+            <Link href="/features" className="hover:text-white">特集</Link>
           </nav>
           {feature.badge && (
-            <span className="inline-block mb-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">
-              {feature.badge}
-            </span>
+            <span className="inline-block mb-3 text-[11px] font-bold px-2 py-0.5 bg-white text-navy rounded">{feature.badge}</span>
           )}
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground leading-snug mb-4">
-            {feature.title}
+          <h1 className="font-black leading-snug">
+            <span className="block text-2xl md:text-4xl">{feature.title.split("｜")[0]}</span>
+            {feature.title.includes("｜") && (
+              <span className="block mt-2 text-sm md:text-lg">{feature.title.split("｜").slice(1).join("｜")}</span>
+            )}
           </h1>
-          <div className="space-y-3 text-sm md:text-base text-foreground-muted leading-relaxed">
+          <div className="mt-3 space-y-2 text-[13px] text-white/70">
             {feature.intro.map((p, i) => (
               <p key={i}>{p}</p>
             ))}
           </div>
-          <p className="text-xs text-foreground-muted mt-4">
-            更新日: <time dateTime={feature.updatedAt}>{feature.updatedAt.replaceAll("-", "/")}</time>
-            <span className="ml-2">※ 本ページには広告（アフィリエイトリンク）を含みます</span>
-          </p>
         </div>
       </section>
 
       {sections.length > 1 && (
-        <nav aria-label="目次" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-wrap gap-2">
+        <nav aria-label="目次" className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-wrap gap-2">
           {sections.map((s, i) => (
             <a
               key={i}
               href={`#section-${i}`}
-              className="text-sm px-4 py-2.5 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+              className="text-sm font-bold px-4 py-2.5 border border-border rounded-full text-navy hover:border-navy transition-colors"
             >
               {s.nav ?? s.heading.split("｜")[0]}
             </a>
@@ -129,13 +126,13 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
       )}
 
       {feature.tips && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
           <div className="border border-border rounded-lg p-5 md:p-6 bg-white">
-            <h2 className="text-base md:text-lg font-bold text-foreground mb-3">{feature.tips.heading}</h2>
+            <h2 className="text-base md:text-lg font-black text-navy mb-3">{feature.tips.heading}</h2>
             <ul className="space-y-2 text-sm text-foreground-muted leading-relaxed">
               {feature.tips.items.map((t, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-foreground font-bold">✓</span>
+                  <span className="text-navy font-bold">✓</span>
                   <span>{t}</span>
                 </li>
               ))}
@@ -146,9 +143,8 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
 
       {sections.map((s, i) => (
         <section key={i} id={`section-${i}`} className="py-10 scroll-mt-20">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">{s.heading}</h2>
-            <div className="w-10 h-[3px] bg-foreground mb-3" />
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl md:text-2xl font-black text-navy mb-2">{s.heading}</h2>
             {s.lead && (
               <p className="text-sm text-foreground-muted leading-relaxed mb-6 max-w-3xl">{s.lead}</p>
             )}
@@ -167,20 +163,19 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
       ))}
 
       {sets.length > 0 && (
-        <section className="bg-background-secondary py-10 md:py-14">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">{feature.setsHeading ?? "おすすめセット"}</h2>
-            <div className="w-10 h-[3px] bg-foreground mb-6" />
+        <section className="bg-mist py-10 md:py-14">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 className="text-xl md:text-2xl font-black text-navy mb-2">{feature.setsHeading ?? "おすすめセット"}</h2>
             <div className="grid md:grid-cols-3 gap-4">
               {sets.map((set) => (
                 <div key={set.name} className="bg-white border border-border rounded-lg p-5 flex flex-col">
-                  <h3 className="text-base font-bold text-foreground mb-1">{set.name}</h3>
+                  <h3 className="text-base font-bold text-navy mb-1">{set.name}</h3>
                   <p className="text-xs text-foreground-muted leading-relaxed mb-4">{set.lead}</p>
                   <ul className="space-y-2 mb-4">
                     {set.items.map((p) => (
                       <li key={p.id}>
                         <Link href={`/products/${p.slug}`} className="flex items-baseline justify-between gap-3 text-sm hover:underline underline-offset-2">
-                          <span className="text-foreground">
+                          <span className="text-navy">
                             <span className="text-xs text-foreground-muted mr-1">{p.categories?.name}</span>
                             {p.brands?.name} {p.name}
                           </span>
@@ -190,7 +185,7 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
                     ))}
                   </ul>
                   <p className="mt-auto pt-3 border-t border-border text-right text-sm">
-                    合計 <span className="text-lg font-bold text-foreground">¥{set.total.toLocaleString()}</span>
+                    合計 <span className="text-lg font-bold text-navy">¥{set.total.toLocaleString()}</span>
                     <span className="text-xs text-foreground-muted">（参考価格）</span>
                   </p>
                 </div>
@@ -201,13 +196,13 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
       )}
 
       {feature.extraTips?.map((block) => (
-        <section key={block.heading} className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <section key={block.heading} className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
           <div className="border border-border rounded-lg p-5 md:p-6 bg-white">
-            <h2 className="text-base md:text-lg font-bold text-foreground mb-3">{block.heading}</h2>
+            <h2 className="text-base md:text-lg font-black text-navy mb-3">{block.heading}</h2>
             <ul className="space-y-2 text-sm text-foreground-muted leading-relaxed">
               {block.items.map((t, i) => (
                 <li key={i} className="flex gap-2">
-                  <span className="text-foreground font-bold">・</span>
+                  <span className="text-navy font-bold">・</span>
                   <span>{t}</span>
                 </li>
               ))}
@@ -217,13 +212,12 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
       ))}
 
       {feature.faq && feature.faq.length > 0 && (
-        <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-          <h2 className="text-xl md:text-2xl font-bold text-foreground mb-2">よくある質問</h2>
-          <div className="w-10 h-[3px] bg-foreground mb-6" />
+        <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+          <h2 className="text-xl md:text-2xl font-black text-navy mb-2">よくある質問</h2>
           <div className="divide-y divide-border border-y border-border">
             {feature.faq.map((f) => (
               <details key={f.q} className="group py-4">
-                <summary className="cursor-pointer list-none flex justify-between gap-4 text-sm md:text-base font-bold text-foreground">
+                <summary className="cursor-pointer list-none flex justify-between gap-4 text-sm md:text-base font-bold text-navy">
                   <span>Q. {f.q}</span>
                   <span className="text-foreground-muted group-open:rotate-45 transition-transform">＋</span>
                 </summary>
@@ -234,25 +228,28 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
         </section>
       )}
 
-      <section className="bg-background-secondary py-10 md:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-bold text-foreground mb-5 font-brush">ほかの特集</h2>
+      <section className="bg-mist py-10 md:py-14">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-xl font-black text-navy mb-5">ほかの特集</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {others.map((f) => (
               <Link
                 key={f.slug}
                 href={`/features/${f.slug}`}
-                className="flex items-center gap-3 bg-white border border-border rounded-lg p-4 hover:shadow-md transition-all"
+                className="flex items-center gap-3 bg-white border border-border rounded-lg p-4 hover:border-navy transition-colors"
               >
-                <span className="text-sm font-bold text-foreground">{f.shortTitle}</span>
+                <span className="text-sm font-bold text-navy">{f.shortTitle}</span>
               </Link>
             ))}
           </div>
-          <div className="mt-6 text-center">
-            <Link href="/diagnosis" className="inline-flex items-center px-6 py-3 bg-foreground text-white text-sm font-medium rounded hover:bg-foreground/90 transition-colors">
-              自分に合うアイテムがわからない人は 無料AI肌診断へ
+          <div className="mt-8">
+            <Link href="/diagnosis" className="flex items-center justify-center py-5 bg-cta text-navy text-base md:text-xl font-black rounded-lg hover:opacity-90 transition-opacity">
+              迷ったら、6問で肌診断（無料）
             </Link>
           </div>
+          <p className="mt-6 text-[11px] text-foreground-muted">
+            更新日: <time dateTime={feature.updatedAt}>{feature.updatedAt.replaceAll("-", "/")}</time>　本ページには広告を含みます
+          </p>
         </div>
       </section>
     </>

@@ -12,33 +12,31 @@ export const metadata: Metadata = {
 export default function FeaturesIndexPage() {
   return (
     <>
-      <section className="bg-background-secondary py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2 font-brush">特集</h1>
-          <p className="text-sm text-foreground-muted">テーマ別に選んだメンズコスメ</p>
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">特集</h1>
         </div>
       </section>
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 gap-6">
+
+      <section className="py-8 md:py-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 grid sm:grid-cols-2 gap-3">
           <Link
             href="/gift"
-            className="block border border-border rounded-lg p-6 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+            className="block border border-border rounded-lg p-5 bg-white hover:border-navy transition-colors"
           >
-            <span className="inline-block mb-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">ギフト</span>
-            <h2 className="text-base font-bold text-foreground mb-2">彼氏・夫へのスキンケアプレゼント｜ギフトまとめ</h2>
-            <p className="text-sm text-foreground-muted line-clamp-2">洗面台に置きたくなるパッケージのメンズスキンケアを、予算別と、肌の悩み・年代・ライフスタイル別に紹介します。</p>
+            <span className="inline-block mb-2 text-[10px] font-bold px-2 py-0.5 bg-navy text-white rounded">ギフト</span>
+            <h2 className="text-lg font-black text-navy leading-snug">彼氏・夫へのスキンケアプレゼント</h2>
           </Link>
           {features.map((f) => (
             <Link
               key={f.slug}
               href={`/features/${f.slug}`}
-              className="block border border-border rounded-lg p-6 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+              className="block border border-border rounded-lg p-5 bg-white hover:border-navy transition-colors"
             >
               {f.badge && (
-                <span className="inline-block mb-3 text-[10px] font-bold px-2 py-0.5 bg-foreground text-white rounded">{f.badge}</span>
+                <span className="inline-block mb-2 text-[10px] font-bold px-2 py-0.5 bg-navy text-white rounded">{f.badge}</span>
               )}
-              <h2 className="text-base font-bold text-foreground mb-2">{f.shortTitle}</h2>
-              <p className="text-sm text-foreground-muted line-clamp-2">{f.description}</p>
+              <h2 className="text-lg font-black text-navy leading-snug">{f.shortTitle}</h2>
             </Link>
           ))}
         </div>

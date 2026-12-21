@@ -34,7 +34,7 @@ export function ProductSearchForm() {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         placeholder="商品名・ブランド名で検索"
-        className="w-full pl-10 pr-20 py-3 text-sm bg-white border border-border rounded-lg focus:outline-none focus:border-foreground transition-colors"
+        className="w-full pl-10 pr-20 py-3 text-base text-navy bg-white border border-border rounded-lg focus:outline-none focus:border-navy transition-colors"
         aria-label="商品検索"
       />
       <svg
@@ -56,7 +56,7 @@ export function ProductSearchForm() {
         <button
           type="button"
           onClick={handleClear}
-          className="absolute right-16 top-1/2 -translate-y-1/2 text-xs text-foreground-muted hover:text-foreground"
+          className="absolute right-16 top-1/2 -translate-y-1/2 text-xs text-foreground-muted hover:text-navy"
           aria-label="クリア"
         >
           クリア
@@ -64,7 +64,7 @@ export function ProductSearchForm() {
       )}
       <button
         type="submit"
-        className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-foreground text-white text-xs font-medium rounded hover:bg-foreground/90 transition-colors"
+        className="absolute right-2 top-1/2 -translate-y-1/2 px-3 py-1.5 bg-navy text-white text-xs font-medium rounded hover:bg-navy/90 transition-colors"
       >
         検索
       </button>

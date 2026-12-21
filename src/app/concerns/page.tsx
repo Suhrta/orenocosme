@@ -20,11 +20,11 @@ export default async function ConcernsIndexPage() {
   const Card = ({ k, label, desc }: { k: string; label: string; desc: string }) => (
     <Link
       href={`/concerns/${k}`}
-      className="block border border-border rounded-lg p-5 bg-white hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+      className="block bg-mist border border-mist rounded-lg p-5 hover:border-navy transition-colors"
     >
       <div className="flex items-baseline justify-between gap-2 mb-1">
-        <h3 className="text-base font-bold text-foreground">{label}</h3>
-        <span className="text-xs text-foreground-muted">{count(k)}商品</span>
+        <h3 className="text-lg font-black text-navy">{label}</h3>
+        <span className="shrink-0 text-xs text-foreground-muted">{count(k)}商品</span>
       </div>
       <p className="text-xs text-foreground-muted leading-relaxed">{desc}</p>
     </Link>
@@ -32,16 +32,16 @@ export default async function ConcernsIndexPage() {
 
   return (
     <>
-      <section className="bg-background-secondary py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2 font-brush">肌質・悩みから探す</h1>
-          <p className="text-sm text-foreground-muted">自分の肌質や気になる悩みから、合いそうなメンズコスメを探せます。</p>
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">肌質・悩みから探す</h1>
         </div>
       </section>
+
       <section className="py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-bold text-foreground mb-4">肌質から探す</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-4">肌質から探す</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {SKIN_TYPE_KEYS.map((k) => (
               <Card key={k} k={k} label={SKIN_TYPES[k].label} desc={SKIN_TYPES[k].desc} />
             ))}
@@ -49,16 +49,16 @@ export default async function ConcernsIndexPage() {
         </div>
       </section>
       <section className="pb-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h2 className="text-xl font-bold text-foreground mb-4">悩みから探す</h2>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="text-2xl font-black text-navy mb-4">悩みから探す</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
             {CONCERN_KEYS.map((k) => (
               <Card key={k} k={k} label={CONCERNS[k].label} desc={CONCERNS[k].desc} />
             ))}
           </div>
-          <div className="mt-8 text-center">
-            <Link href="/diagnosis" className="inline-flex items-center px-6 py-3 bg-foreground text-white text-sm font-medium rounded hover:bg-foreground/90 transition-colors">
-              自分の肌質がわからない人は 無料AI肌診断へ
+          <div className="mt-10">
+            <Link href="/diagnosis" className="flex items-center justify-center py-5 bg-cta text-navy text-base md:text-2xl font-black rounded-lg hover:opacity-90 transition-opacity">
+              肌質がわからない人は、6問で肌診断
             </Link>
           </div>
         </div>

@@ -10,6 +10,11 @@ import { ProductSearchForm } from "@/components/ProductSearchForm";
 
 export const dynamic = "force-dynamic";
 
+const chipClass = (active: boolean) =>
+  `shrink-0 px-4 py-2 text-sm rounded-full border transition-colors ${
+    active ? "bg-navy text-white border-navy font-bold" : "bg-white text-navy border-border hover:border-navy"
+  }`;
+
 export async function generateMetadata(
   props: PageProps<"/products">
 ): Promise<Metadata> {
@@ -69,111 +74,54 @@ export default async function ProductsPage(props: PageProps<"/products">) {
 
   return (
     <>
-      <section className="bg-background-secondary py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-bold text-foreground mb-2">
-            メンズコスメ 商品一覧
-          </h1>
-          <p className="text-sm text-foreground-muted mb-6">
-            メンズコスメをカテゴリー・ブランドから探す
-          </p>
-          <div className="max-w-2xl">
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <h1 className="text-[26px] min-[360px]:text-[30px] md:text-5xl font-black leading-tight">メンズコスメ 商品一覧</h1>
+          <div className="mt-5 max-w-2xl">
             <ProductSearchForm />
           </div>
         </div>
       </section>
 
-      <section className="py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row gap-8">
-            <aside className="md:w-56 shrink-0">
-              <h2 className="text-sm font-bold text-foreground mb-4">
-                カテゴリー
-              </h2>
-              <ul className="space-y-1 mb-8">
-                <li>
-                  <Link
-                    href={buildHref({ category: null })}
-                    className={`block w-full text-left px-3 py-2 text-sm rounded transition-colors ${
-                      !categorySlug
-                        ? "bg-foreground text-white font-medium"
-                        : "text-foreground-muted hover:bg-background-secondary"
-                    }`}
-                  >
-                    すべて
-                  </Link>
-                </li>
-                {allCategories.map((cat) => (
-                  <li key={cat.id}>
-                    <Link
-                      href={buildHref({ category: cat.slug })}
-                      className={`block w-full text-left px-3 py-2 text-sm rounded transition-colors ${
-                        categorySlug === cat.slug
-                          ? "bg-foreground text-white font-medium"
-                          : "text-foreground-muted hover:bg-background-secondary"
-                      }`}
-                    >
-                      {cat.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-10 text-navy">
+        <nav aria-label="種類で絞り込む" className="flex md:flex-wrap gap-2 overflow-x-auto pb-3 -mx-4 px-4 sm:mx-0 sm:px-0">
+          <Link href={buildHref({ category: null })} className={chipClass(!categorySlug)}>すべて</Link>
+          {allCategories.map((cat) => (
+            <Link key={cat.id} href={buildHref({ category: cat.slug })} className={chipClass(categorySlug === cat.slug)}>
+              {cat.name}
+            </Link>
+          ))}
+        </nav>
 
-              <h2 className="text-sm font-bold text-foreground mb-4">
-                ブランド
-              </h2>
-              <ul className="space-y-1">
-                <li>
-                  <Link
-                    href={buildHref({ brand: null })}
-                    className={`block w-full text-left px-3 py-2 text-sm rounded transition-colors ${
-                      !brandSlug
-                        ? "bg-foreground text-white font-medium"
-                        : "text-foreground-muted hover:bg-background-secondary"
-                    }`}
-                  >
-                    すべて
-                  </Link>
-                </li>
-                {allBrands.map((brand) => (
-                  <li key={brand.id}>
-                    <Link
-                      href={buildHref({ brand: brand.slug })}
-                      className={`block w-full text-left px-3 py-2 text-sm rounded transition-colors ${
-                        brandSlug === brand.slug
-                          ? "bg-foreground text-white font-medium"
-                          : "text-foreground-muted hover:bg-background-secondary"
-                      }`}
-                    >
-                      {brand.name}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-
-            <div className="flex-1">
-              {query && (
-                <p className="text-sm text-foreground-muted mb-4">
-                  「{query}」の検索結果: {products.length}件
-                </p>
-              )}
-              {products.length === 0 ? (
-                <div className="text-center py-20">
-                  <p className="text-foreground-muted">
-                    該当する商品がありません
-                  </p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
-                  {products.map((product) => (
-                    <ProductCard key={product.id} product={product} />
-                  ))}
-                </div>
-              )}
-            </div>
+        {/* key を変えて、ブランドを選んだあとは閉じた状態に戻す */}
+        <details key={brandSlug ?? "all"} className="group mt-1 border border-border rounded-lg">
+          <summary className="flex items-center justify-between px-4 py-3 text-sm font-bold cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            ブランド：{allBrands.find((b) => b.slug === brandSlug)?.name ?? "すべて"}
+            <span aria-hidden="true" className="group-open:rotate-45 transition-transform text-xl leading-none">+</span>
+          </summary>
+          <div className="flex flex-wrap gap-2 px-4 pb-4">
+            <Link href={buildHref({ brand: null })} className={chipClass(!brandSlug)}>すべて</Link>
+            {allBrands.map((brand) => (
+              <Link key={brand.id} href={buildHref({ brand: brand.slug })} className={chipClass(brandSlug === brand.slug)}>
+                {brand.name}
+              </Link>
+            ))}
           </div>
-        </div>
+        </details>
+
+        <p className="mt-6 mb-3 text-[13px] text-foreground-muted">
+          {query && `「${query}」の検索結果: `}
+          {products.length}件
+        </p>
+        {products.length === 0 ? (
+          <p className="text-center py-20 text-foreground-muted">該当する商品がありません</p>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        )}
       </section>
     </>
   );

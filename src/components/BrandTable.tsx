@@ -28,8 +28,8 @@ export function BrandTable({ rows }: { rows: BrandStat[] }) {
   const chip = (active: boolean) =>
     `shrink-0 px-3 py-1.5 text-xs rounded-full border transition-colors ${
       active
-        ? "bg-foreground text-white border-foreground font-medium"
-        : "bg-white text-foreground-muted border-border hover:border-foreground hover:text-foreground"
+        ? "bg-navy text-white border-navy font-medium"
+        : "bg-white text-foreground-muted border-border hover:border-navy hover:text-navy"
     }`;
 
   return (
@@ -58,7 +58,7 @@ export function BrandTable({ rows }: { rows: BrandStat[] }) {
 
       <div className="overflow-x-auto border border-border rounded-lg -mx-4 sm:mx-0">
         <table className="w-full text-sm min-w-[680px]">
-          <thead className="bg-background-secondary text-xs text-foreground-muted">
+          <thead className="bg-mist text-xs text-foreground-muted">
             <tr>
               <th scope="col" className="px-3 py-2 text-left font-medium">ブランド</th>
               <th scope="col" className="px-3 py-2 text-right font-medium">価格帯</th>
@@ -71,7 +71,7 @@ export function BrandTable({ rows }: { rows: BrandStat[] }) {
             {visible.map((r) => (
               <tr key={r.slug} className="border-t border-border">
                 <td className="px-3 py-2.5">
-                  <Link href={`/brands/${r.slug}`} className="font-medium text-foreground hover:underline underline-offset-2">
+                  <Link href={`/brands/${r.slug}`} className="font-medium text-navy hover:underline underline-offset-2">
                     {r.name}
                   </Link>
                 </td>
