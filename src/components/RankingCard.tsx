@@ -16,7 +16,7 @@ export function RankingCard({
   rank: number;
   placement: "ranking" | "ranking_category";
 }) {
-  const { rating, count } = effectiveRating(product);
+  const { rating, count, source } = effectiveRating(product);
   const keyword = `${product.brands?.name ?? ""} ${product.name}`;
   const pro = product.ai_review_pros?.[0];
   const concerns = (product.concerns ?? []).flatMap((c) => tagInfo(c)?.short ?? []).slice(0, 2);
@@ -31,18 +31,18 @@ export function RankingCard({
     "flex-1 inline-flex items-center justify-center py-3 text-sm font-bold rounded-lg transition-colors";
 
   return (
-    <li className="bg-white border border-border rounded-lg p-3 md:p-5 md:flex md:items-center md:gap-6">
-      <Link href={`/products/${product.slug}`} className="group relative flex flex-1 min-w-0 items-center gap-4 md:gap-6">
+    <li className="bg-white border border-border rounded-lg p-3 md:p-5 text-navy md:flex md:items-center md:gap-6">
+      <Link href={`/products/${product.slug}`} className="group flex flex-1 min-w-0 items-center gap-3 md:gap-6">
         <span
-          className={`absolute z-10 top-0 left-0 w-8 h-8 flex items-center justify-center rounded-full text-sm font-bold ${
-            rank <= 3 ? "bg-foreground text-white" : "bg-white border border-border text-foreground"
-          }`}
+          className={`shrink-0 w-7 md:w-14 text-center font-black leading-none ${
+            rank <= 3 ? "text-[40px] md:text-5xl" : "text-2xl md:text-3xl"
+          } ${rank >= 10 ? "tracking-tighter" : ""}`}
         >
           {rank}
         </span>
-        <div className="relative shrink-0 w-28 h-28 md:w-32 md:h-32">
+        <div className="relative shrink-0 w-24 h-28 min-[360px]:w-28 min-[360px]:h-32 md:w-36 md:h-36 rounded-lg overflow-hidden bg-mist">
           {product.image_url && (
-            <Image src={product.image_url} alt={product.name} fill sizes="128px" className="object-contain p-2" />
+            <Image src={product.image_url} alt={product.name} fill sizes="144px" className="object-contain p-2 mix-blend-multiply" />
           )}
         </div>
         <div className="min-w-0">
@@ -52,18 +52,22 @@ export function RankingCard({
               <span className="ml-2 inline-block px-1.5 py-0.5 text-[10px] border border-border rounded">男女兼用</span>
             )}
           </p>
-          <h3 className="text-base md:text-lg font-bold text-foreground leading-snug line-clamp-2 group-hover:underline underline-offset-4">
+          <h3 className="text-base md:text-lg font-bold leading-snug line-clamp-2 group-hover:underline underline-offset-4">
             {product.name}
           </h3>
           {summary && <p className="mt-1 text-xs text-foreground-muted">{summary}</p>}
-          <p className="mt-1 text-sm text-foreground">
-            <span className="font-bold">★{rating}</span>
-            {count != null && <span className="ml-1 text-xs text-foreground-muted">{count.toLocaleString()}件</span>}
-          </p>
           {product.price != null && (
-            <p className="text-base font-bold text-foreground">&yen;{product.price.toLocaleString()}</p>
+            <p className="mt-2 text-xl font-black leading-none">&yen;{product.price.toLocaleString()}</p>
           )}
-          {pro && <p className="hidden md:block mt-1 text-sm text-foreground-muted line-clamp-1">{pro}</p>}
+          <p className="mt-2 text-[13px]">
+            <span className="font-bold">★{rating}</span>
+            {count != null && (
+              <span className="ml-1 text-foreground-muted">
+                {source === "amazon" ? "Amazon" : "楽天"} {count.toLocaleString()}件
+              </span>
+            )}
+          </p>
+          {pro && <p className="hidden md:block mt-2 text-sm text-foreground-muted line-clamp-1">{pro}</p>}
         </div>
       </Link>
       <div className="mt-3 md:mt-0 flex md:flex-col gap-2 md:w-48 md:shrink-0">
@@ -80,7 +84,7 @@ export function RankingCard({
         <PurchaseLink
           href={buildAmazonUrl({ keyword, url: product.affiliate_links?.amazon })}
           rel="sponsored nofollow noopener"
-          className={`${buttonClass} border border-foreground text-foreground hover:bg-foreground hover:text-white`}
+          className={`${buttonClass} border border-navy hover:bg-navy hover:text-white`}
           product={product.slug}
           destination="amazon"
           placement={placement}

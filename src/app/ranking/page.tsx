@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CategoryTiles } from "@/components/CategoryTiles";
 import { RankingCard } from "@/components/RankingCard";
 import { isMens } from "@/lib/brands";
 import { getCategories, getRankedProducts } from "@/lib/data";
@@ -38,10 +39,12 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
       : getRankedProducts(),
   ]);
 
+  // 総合は同じブランドが並ばないよう、1ブランドにつき評価が最も高い1点だけにする
+  const eligible = ranked.filter((p) => isMens(p) && (effectiveRating(p).count ?? 0) >= OVERALL_MIN_REVIEWS);
   const products = (
     categorySlug
       ? ranked
-      : ranked.filter((p) => isMens(p) && (effectiveRating(p).count ?? 0) >= OVERALL_MIN_REVIEWS)
+      : eligible.filter((p, i) => eligible.findIndex((q) => q.brand_id === p.brand_id) === i)
   ).slice(0, RANKING_LIMIT);
 
   const tabs = [
@@ -68,21 +71,23 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd) }}
       />
-      <section className="bg-background-secondary py-6 md:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h1 className="text-2xl md:text-3xl font-bold text-foreground mb-2 font-brush">
-            メンズコスメ おすすめランキング【2026年】
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-8 md:py-14">
+          <h1 className="font-black leading-tight">
+            <span className="block text-base md:text-xl">メンズコスメ</span>
+            <span className="text-[28px] min-[360px]:text-[32px] md:text-5xl">おすすめランキング</span>
+            <span className="block mt-1 -ml-2 text-base md:text-xl">【2026年】</span>
           </h1>
-          <p className="text-sm text-foreground-muted">
+          <p className="mt-3 text-[13px] text-white/70">
             {categorySlug
               ? "Amazon・楽天の口コミ評価が高い順"
-              : `メンズブランド・口コミ${OVERALL_MIN_REVIEWS}件以上を評価順に`}
+              : `メンズブランド・口コミ${OVERALL_MIN_REVIEWS}件以上の評価順（1ブランド1点）`}
           </p>
         </div>
       </section>
 
       <section className="py-6 md:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex gap-2 overflow-x-auto pb-4 mb-2 md:mb-4 -mx-4 px-4 sm:mx-0 sm:px-0">
             {tabs.map((tab) => (
               <Link
@@ -90,8 +95,8 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
                 href={tab.slug ? `/ranking/${tab.slug}` : "/ranking"}
                 className={`shrink-0 px-4 py-2 text-sm rounded-full border transition-colors ${
                   categorySlug === tab.slug
-                    ? "bg-foreground text-white border-foreground font-medium"
-                    : "bg-white text-foreground-muted border-border hover:border-foreground hover:text-foreground"
+                    ? "bg-navy text-white border-navy font-bold"
+                    : "bg-white text-navy border-border hover:border-navy"
                 }`}
               >
                 {tab.label}
@@ -113,22 +118,11 @@ export default async function RankingPage(props: PageProps<"/ranking">) {
             </ol>
           )}
 
-          <h2 className="mt-10 text-xl font-bold text-foreground font-brush">種類で選ぶ</h2>
-          <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-            {allCategories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/ranking/${cat.slug}`}
-                className="flex items-center justify-between px-4 py-4 bg-background-secondary text-foreground text-sm font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
-              >
-                {cat.name}
-                <span aria-hidden="true">→</span>
-              </Link>
-            ))}
-          </div>
+          <h2 className="mt-14 text-xl font-black text-navy">種類で選ぶ</h2>
+          <CategoryTiles />
           <Link
             href="/diagnosis"
-            className="mt-4 flex items-center justify-center py-4 border border-foreground text-foreground font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
+            className="mt-10 flex items-center justify-center py-5 border-2 border-navy text-navy text-base md:text-xl font-black rounded-lg hover:bg-navy hover:text-white transition-colors"
           >
             迷ったら、6問で肌診断（無料）
           </Link>
