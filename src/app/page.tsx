@@ -63,6 +63,30 @@ function pickTop3(ranked: ProductWithRelations[]): ProductWithRelations[] {
     .slice(0, 3);
 }
 
+/** メインビジュアル。ボトルが倒れて中身が漏れる（1回だけ）。実在の商品を使わないための図形。動きは globals.css の spill-* */
+function SpillingBottle({ className }: { className: string }) {
+  return (
+    <svg viewBox="0 0 336 140" className={className} aria-hidden="true">
+      {/* 白い見出しが上に載るので、読める濃さの青にする */}
+      <g fill="#2c6ca3">
+        <path
+          className="spill-puddle"
+          d="M246 74 C236 60 226 40 206 26 C190 8 160 14 138 4 C112 -8 84 2 60 -4 C30 -12 2 -4 -8 18 C-18 38 -6 52 -12 74 C-18 100 8 116 34 108 C58 100 76 116 104 112 C132 106 150 118 178 110 C206 104 214 92 246 88 Z"
+        />
+        <rect className="spill-drip" x="36" y="96" width="12" height="38" rx="6" />
+        <rect className="spill-drip" x="150" y="98" width="9" height="28" rx="4.5" />
+      </g>
+      <g className="spill-bottle">
+        <rect x="324" y="22" width="12" height="12" fill="#2c6ca3" />
+        <rect className="spill-cap" x="317" y="0" width="26" height="28" rx="4" fill="#8fa6bd" />
+        <rect x="312" y="28" width="36" height="70" rx="8" fill="#fff" />
+        <rect x="319" y="50" width="22" height="2" fill="#0b1f3f" />
+        <rect x="319" y="56" width="13" height="2" fill="#0b1f3f" />
+      </g>
+    </svg>
+  );
+}
+
 // トップは「ランキング」か「診断」へ送るための入口。要素を増やさず、上から順に一本道で誘導する。
 export default async function Home() {
   const [rankedProducts, categories, allProducts] = await Promise.all([
@@ -82,76 +106,70 @@ export default async function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
-      {/* 1. 2択 */}
-      <section className="relative overflow-hidden bg-background-secondary">
-        <Image src="/images/hero-bg.png" alt="" fill preload sizes="100vw" className="object-cover" />
-        <div className="absolute inset-0 bg-white/60 md:bg-white/20" />
-        <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-7 md:py-14">
-          <h1 className="text-3xl md:text-5xl font-bold text-foreground leading-tight font-brush">
-            俺の肌に、
-            <br />
-            俺のコスメ。
-          </h1>
-          <div className="mt-5 md:mt-8 grid gap-3 md:max-w-md">
+      {/* 1. 2択。黄色はここのボタンだけに使う */}
+      <section className="bg-navy text-white">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10 md:py-20">
+          <div className="grid md:max-w-2xl">
+            <SpillingBottle className="[grid-area:1/1] w-full h-auto overflow-visible" />
+            <h1 className="relative [grid-area:1/1] text-[34px] min-[360px]:text-[40px] md:text-7xl font-black leading-[1.25] tracking-tight whitespace-nowrap">
+              俺の肌に、
+              <br />
+              俺のコスメ。
+            </h1>
+          </div>
+          <div className="mt-6 md:mt-10 grid md:grid-cols-2 gap-3 md:gap-4 md:max-w-2xl">
             <Link
               href="/ranking"
-              className="flex items-center justify-between px-5 py-4 bg-foreground text-white text-lg font-bold rounded-lg hover:bg-foreground/90 transition-colors"
+              className="flex items-center justify-center py-5 bg-cta text-navy text-xl font-black rounded-lg hover:opacity-90 transition-opacity"
             >
               ランキングを見る
-              <span aria-hidden="true">→</span>
             </Link>
             <Link
               href="/diagnosis"
-              className="flex items-center justify-between px-5 py-4 bg-white border border-foreground text-foreground text-lg font-bold rounded-lg hover:bg-background-secondary transition-colors"
+              className="flex items-center justify-center py-5 border-2 border-white text-white text-xl font-black rounded-lg hover:bg-white hover:text-navy transition-colors"
             >
-              6問で肌診断（無料）
-              <span aria-hidden="true">→</span>
+              6問で肌診断
             </Link>
           </div>
         </div>
       </section>
 
       {/* 2. TOP3 */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 md:pt-14">
-        <h2 className="text-2xl font-bold text-foreground font-brush">ちょっといいメンズコスメTOP3</h2>
-        <p className="mt-1 text-xs text-foreground-muted">
-          メンズブランド・{PICK_MIN_PRICE.toLocaleString()}円以上・口コミ{PICK_MIN_REVIEWS}件以上を評価順に（1ブランド1点）
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-14 md:pt-24 text-navy">
+        <h2 className="text-[40px] md:text-5xl font-black leading-none">TOP3</h2>
+        <p className="mt-3 text-[13px] text-foreground-muted">
+          メンズブランド・{PICK_MIN_PRICE.toLocaleString()}円以上・口コミ{PICK_MIN_REVIEWS}件以上の評価順
         </p>
-        <ol className="mt-4 md:mt-6 grid md:grid-cols-3 gap-3 md:gap-5">
+        <ol className="mt-8 md:mt-12 grid md:grid-cols-3 gap-8">
           {top3.map((product, i) => {
             const { rating, count } = effectiveRating(product);
             return (
               <li key={product.id}>
-                <Link
-                  href={`/products/${product.slug}`}
-                  className="relative h-full flex md:flex-col items-center md:items-stretch gap-4 p-3 md:p-5 bg-white border border-border rounded-lg hover:shadow-md transition-shadow"
-                >
-                  <span className="absolute z-10 top-2 left-2 w-8 h-8 flex items-center justify-center rounded-full bg-foreground text-white text-sm font-bold">
-                    {i + 1}
-                  </span>
-                  <div className="relative shrink-0 w-28 h-28 md:w-full md:h-52">
+                <Link href={`/products/${product.slug}`} className="group flex md:flex-col items-center md:items-stretch gap-4">
+                  <span className="w-7 shrink-0 text-[40px] md:text-5xl font-black leading-none">{i + 1}</span>
+                  <div className="relative shrink-0 w-32 h-32 md:w-full md:h-72 rounded-lg overflow-hidden bg-mist">
                     {product.image_url && (
                       <Image
                         src={product.image_url}
                         alt={product.name}
                         fill
-                        sizes="(max-width: 768px) 112px, 300px"
-                        className="object-contain p-2"
+                        sizes="(max-width: 768px) 128px, 320px"
+                        className="object-contain p-3 md:p-8 mix-blend-multiply"
                       />
                     )}
                   </div>
                   <div className="min-w-0">
-                    <p className="text-xs text-foreground-muted">{product.brands?.name}</p>
-                    <h3 className="text-base font-bold text-foreground leading-snug line-clamp-2">{product.name}</h3>
-                    <p className="mt-1 text-sm text-foreground">
-                      <span className="font-bold">★{rating}</span>
-                      {count != null && (
-                        <span className="ml-1 text-xs text-foreground-muted">{count.toLocaleString()}件</span>
-                      )}
-                    </p>
+                    <p className="text-[13px] text-foreground-muted">{product.brands?.name}</p>
+                    <h3 className="text-[13px] font-bold leading-snug line-clamp-2 group-hover:underline underline-offset-4">
+                      {product.name}
+                    </h3>
                     {product.price != null && (
-                      <p className="text-base font-bold text-foreground">&yen;{product.price.toLocaleString()}</p>
+                      <p className="mt-2 text-xl font-black leading-none">&yen;{product.price.toLocaleString()}</p>
                     )}
+                    <p className="mt-2 text-[13px]">
+                      <span className="font-bold">★{rating}</span>
+                      {count != null && <span className="ml-1 text-foreground-muted">{count.toLocaleString()}件</span>}
+                    </p>
                   </div>
                 </Link>
               </li>
@@ -160,28 +178,41 @@ export default async function Home() {
         </ol>
         <Link
           href="/ranking"
-          className="mt-4 md:mt-6 flex items-center justify-center py-4 border border-foreground text-foreground font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
+          className="mt-10 md:mt-14 flex items-center justify-center py-5 border-2 border-navy text-xl font-black rounded-lg hover:bg-navy hover:text-white transition-colors"
         >
-          全ランキングを見る
+          もっと見る
         </Link>
       </section>
 
-      {/* 3. ギフト（贈る人向けの入口） */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 md:pt-14">
+      {/* 3. カテゴリ */}
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-24 text-navy">
+        <h2 className="text-xl font-black">種類で選ぶ</h2>
+        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-x-6">
+          {categories.map((cat) => (
+            <Link
+              key={cat.id}
+              href={`/ranking/${cat.slug}`}
+              className="py-4 border-b border-border text-[15px] font-bold hover:border-navy transition-colors"
+            >
+              {categoryShortNames[cat.slug] ?? cat.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* 4. ギフト（贈る人向けの入口） */}
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-16 md:py-24">
         <Link
           href="/gift"
-          className="group flex items-center justify-between gap-4 md:gap-10 rounded-lg bg-[#F1E9DF] px-5 md:px-12 py-6 md:py-8 hover:bg-[#EADFD1] transition-colors"
+          className="flex items-center justify-between gap-4 rounded-lg bg-mist text-navy px-5 md:px-12 py-8 md:py-12"
         >
           <div className="shrink-0">
-            <h2 className="text-xl md:text-3xl font-bold text-foreground leading-snug font-brush">
+            <h2 className="text-xl md:text-3xl font-black leading-snug">
               彼氏・夫への
               <br />
               プレゼントに
             </h2>
-            <span className="mt-4 inline-flex items-center gap-2 px-4 md:px-6 py-3 bg-foreground text-white text-sm md:text-base font-bold rounded-lg whitespace-nowrap">
-              ギフトを選ぶ
-              <span aria-hidden="true">→</span>
-            </span>
+            <span className="mt-3 inline-block text-[13px] font-bold underline underline-offset-4">ギフトを選ぶ</span>
           </div>
           <div className="shrink-0 flex gap-2 md:gap-6">
             {giftProducts.map((p) => (
@@ -196,34 +227,6 @@ export default async function Home() {
               </div>
             ))}
           </div>
-        </Link>
-      </section>
-
-      {/* 4. カテゴリ */}
-      <section className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 md:py-14">
-        <h2 className="text-2xl font-bold text-foreground font-brush">欲しいものが決まってる</h2>
-        <div className="mt-4 md:mt-6 grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
-          {categories.map((cat) => (
-            <Link
-              key={cat.id}
-              href={`/ranking/${cat.slug}`}
-              className="flex items-center justify-between px-4 py-4 bg-background-secondary text-foreground text-sm md:text-base font-bold rounded-lg hover:bg-foreground hover:text-white transition-colors"
-            >
-              {categoryShortNames[cat.slug] ?? cat.name}
-              <span aria-hidden="true">→</span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 5. 診断 */}
-      <section className="bg-foreground text-white text-center px-4 py-10 md:py-14">
-        <h2 className="text-2xl md:text-3xl font-bold font-brush">まだ迷う？</h2>
-        <Link
-          href="/diagnosis"
-          className="mt-5 inline-flex items-center justify-center w-full max-w-sm py-4 bg-white text-foreground text-lg font-bold rounded-lg hover:bg-white/90 transition-colors"
-        >
-          6問で肌診断（無料）
         </Link>
       </section>
     </>
