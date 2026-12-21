@@ -115,17 +115,16 @@ export default async function FeaturePage(props: PageProps<"/features/[slug]">) 
       </section>
 
       {sections.length > 1 && (
-        <nav className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          <p className="text-xs font-bold text-foreground mb-2">目次</p>
-          <ol className="space-y-1 text-sm">
-            {sections.map((s, i) => (
-              <li key={i}>
-                <a href={`#section-${i}`} className="text-foreground-muted hover:text-foreground underline-offset-2 hover:underline">
-                  {i + 1}. {s.heading}
-                </a>
-              </li>
-            ))}
-          </ol>
+        <nav aria-label="目次" className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 flex flex-wrap gap-2">
+          {sections.map((s, i) => (
+            <a
+              key={i}
+              href={`#section-${i}`}
+              className="text-sm px-4 py-2.5 border border-border rounded-full text-foreground hover:border-foreground transition-colors"
+            >
+              {s.nav ?? s.heading.split("｜")[0]}
+            </a>
+          ))}
         </nav>
       )}
 

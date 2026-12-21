@@ -7,6 +7,7 @@ import { effectiveRating } from "./types";
 
 export type FeatureSection = {
   heading: string;
+  nav?: string; // 冒頭のジャンプボタン用の短い名前。省略時は heading の「｜」より前
   lead: string;
   // 手動選定: 表示順どおりの slug。notes は商品ごとの一言コメント。
   slugs?: string[];
@@ -21,7 +22,7 @@ export type Feature = {
   shortTitle: string; // 一覧カード用
   description: string; // meta description
   badge?: string; // 「期間限定」など
-  intro: string[]; // 段落
+  intro: string[]; // 1行だけ。長い文章は読まれないので段落を並べない
   sections: FeatureSection[];
   tips?: { heading: string; items: string[] };
   // セクションの後に表示する補足（「避けたいもの」など）
@@ -45,23 +46,21 @@ export const features: Feature[] = [
     description:
       "彼氏へのクリスマス・誕生日プレゼントにメンズコスメを贈りたい女性へ。スキンケア未経験・肌荒れが気になる・おしゃれ好き・ヒゲが濃い・30代以降の5タイプ別に、口コミ評価の高いアイテムを紹介。避けたいNGギフトや渡し方のコツも。",
     badge: "ギフト",
-    intro: [
-      "「彼氏にスキンケアをプレゼントしたいけど、何を選べばいいかわからない」という声はとても多いです。女性向けとちがって、男性は自分の肌質や好みをはっきり言わないことも多く、選びにくいですよね。",
-      "そこでこの特集では、価格ではなく「彼氏のタイプ」から選べるようにまとめました。いちばん近いタイプのところを見てみてください。どれもAmazon・楽天で口コミ評価の高いアイテムです。",
-    ],
+    intro: ["彼のタイプから選ぶだけ。"],
     tips: {
       heading: "迷ったらここだけチェック",
       items: [
-        "スキンケアをしていない彼氏には「1本で済むもの」。手間が増えるものは使われなくなりがち。",
-        "使っているブランドがわかるなら、同じブランドの別アイテムやワンランク上のラインが安全。",
-        "香りは好みが分かれるので、無香料〜香り控えめを選ぶと失敗しにくい。",
-        "予算は3,000〜6,000円がいちばん選びやすい価格帯。デパコスなら1万円前後でも特別感が出る。",
+        "スキンケア未経験なら、1本で済むもの",
+        "愛用ブランドがあるなら、同じブランド",
+        "香りは、無香料か控えめ",
+        "予算は3,000〜6,000円",
       ],
     },
     sections: [
       {
         heading: "スキンケアをしたことがない彼氏に",
-        lead: "化粧水・乳液と何本も使うのはハードルが高いので、1本で保湿まで終わる「オールインワン」がいちばん続けやすい選択肢です。",
+        nav: "スキンケア未経験",
+        lead: "1本で終わるものが続けやすい。",
         slugs: ["null-all-in-one-mist", "uno-cream-perfection", "holo-bell-all-in-one", "muji-all-in-one-gel"],
         notes: {
           "null-all-in-one-mist": "顔に吹きかけるだけのミストタイプ。手が汚れないので面倒くさがりな人にも。口コミ約400件で評価4.4。",
@@ -72,7 +71,8 @@ export const features: Feature[] = [
       },
       {
         heading: "肌荒れ・ニキビが気になる彼氏に",
-        lead: "肌のコンディションが気になっている彼氏には、肌荒れが気になる人向けに作られた「薬用（医薬部外品）」や、刺激をおさえた敏感肌用のアイテムがおすすめです。",
+        nav: "肌荒れ・ニキビ",
+        lead: "薬用か、敏感肌用を。",
         slugs: ["null-face-wash", "acne-barrier-lotion", "acne-barrier-wash", "muji-sensitive-toner"],
         notes: {
           "null-face-wash": "ニキビケア用の薬用洗顔料。口コミ1,100件超で評価4.3。",
@@ -83,7 +83,8 @@ export const features: Feature[] = [
       },
       {
         heading: "おしゃれ好き・こだわり派の彼氏に",
-        lead: "見た目や持ち物にこだわる彼氏には、パッケージのデザインや使い心地まで楽しめるブランドを。洗面所に置いてもさまになるアイテムは、それだけで喜ばれます。",
+        nav: "こだわり派",
+        lead: "洗面所に置いてさまになるものを。",
         slugs: ["aesop-facial-hydrating-cream", "botchan-flower-moisturizer", "three-men-balancing-stem-jelly-wash", "kiehls-facial-fuel"],
         notes: {
           "aesop-facial-hydrating-cream": "オーストラリア発のスキンケアブランド。ボトルのデザインが印象的。",
@@ -94,7 +95,8 @@ export const features: Feature[] = [
       },
       {
         heading: "ヒゲが濃い・毎日ヒゲを剃る彼氏に",
-        lead: "毎日のヒゲ剃りは肌への負担になりやすいもの。剃ったあとにすぐ使える、低刺激でしっとりタイプの保湿アイテムが役立ちます。",
+        nav: "ヒゲが濃い",
+        lead: "剃ったあとに使える保湿アイテム。",
         slugs: ["quattro-botanical-lotion", "nivea-men-conditioner-extra-care", "muji-sensitive-emulsion"],
         notes: {
           "quattro-botanical-lotion": "化粧水とアフターシェーブを1本にまとめたローション。評価4.3。",
@@ -104,7 +106,8 @@ export const features: Feature[] = [
       },
       {
         heading: "疲れ顔が気になってきた30代以降の彼氏に",
-        lead: "年齢とともに乾燥やハリ不足が気になり始めた彼氏には、エイジングケア（年齢に応じたケア）を意識したアイテムを。自分ではなかなか手を出さないジャンルなので、ギフトにぴったりです。",
+        nav: "30代以降",
+        lead: "自分では買わない、エイジングケアを。",
         slugs: ["astalift-men-emulsion", "nivea-men-active-age-cream", "shiseido-men-ultimune"],
         notes: {
           "astalift-men-emulsion": "富士フイルムのメンズライン。口コミ300件超で評価4.7。",
@@ -155,22 +158,20 @@ export const features: Feature[] = [
     description:
       "メンズスキンケアを始めたいけど何から買えばいいかわからない初心者向けガイド。洗顔→保湿→日焼け止めの基本3ステップと順番、各ステップのおすすめ、1,000円台から始められる最初のセットを紹介。",
     badge: "初心者向け",
-    intro: [
-      "「スキンケアを始めたいけど、何を買えばいいかわからない」。そんな人に向けて、最低限そろえるべきアイテムと使う順番をまとめました。",
-      "結論から言うと、メンズスキンケアの基本は「洗う → うるおす → 守る」の3ステップだけ。最初から高いものをそろえる必要はなく、1,000円台からでも始められます。",
-    ],
+    intro: ["洗う・うるおす・守る。この3つだけ。"],
     tips: {
       heading: "基本の3ステップ（この順番で使う）",
       items: [
-        "STEP1 洗う：洗顔料で汚れや余分な皮脂を落とす（朝・夜）",
-        "STEP2 うるおす：化粧水 → 乳液の順で保湿する。面倒ならオールインワン1本でもOK（朝・夜）",
-        "STEP3 守る：日焼け止めで紫外線から肌を守る（朝・外出前）",
+        "洗う：洗顔料（朝・夜）",
+        "うるおす：化粧水 → 乳液（朝・夜）",
+        "守る：日焼け止め（朝）",
       ],
     },
     sections: [
       {
         heading: "STEP1 洗顔料｜まずはここから",
-        lead: "スキンケアの土台になるのが洗顔。ボディソープで顔を洗っている人は、洗顔料に変えるだけでも大きな一歩です。よく泡立てて、こすらずに洗うのがコツ。",
+        nav: "洗顔料",
+        lead: "よく泡立てて、こすらず洗う。",
         slugs: ["nivea-men-face-wash", "muji-mild-face-wash", "orbis-mr-wash"],
         notes: {
           "nivea-men-face-wash": "440円で口コミ3,000件超。まず試すならこれ。",
@@ -180,22 +181,26 @@ export const features: Feature[] = [
       },
       {
         heading: "STEP2-A 化粧水｜洗顔のあとすぐに",
-        lead: "洗顔後の肌は乾きやすいので、タオルでふいたらすぐに化粧水を。手のひらに出して、顔全体を包みこむようになじませます。",
+        nav: "化粧水",
+        lead: "タオルでふいたら、すぐに。",
         slugs: ["muji-sensitive-toner", "oxy-moist-lotion", "orbis-mr-lotion"],
       },
       {
         heading: "STEP2-B 乳液｜化粧水のうるおいにフタをする",
-        lead: "化粧水だけだと、うるおいが逃げやすくなります。少量の乳液を重ねて「フタ」をするイメージで。べたつきが苦手なら、さっぱりタイプを選びましょう。",
+        nav: "乳液",
+        lead: "少量でOK。",
         slugs: ["orbis-mr-moisture", "magnifique-milk", "muji-sensitive-emulsion"],
       },
       {
         heading: "面倒な人は｜オールインワンでSTEP2をまとめる",
-        lead: "化粧水と乳液を分けるのが面倒なら、1本で保湿が終わるオールインワンでOK。続けることがいちばん大事です。",
+        nav: "オールインワン",
+        lead: "化粧水と乳液を、1本で。",
         slugs: ["oxy-perfect-moisture", "muji-all-in-one-gel", "null-all-in-one-mist"],
       },
       {
         heading: "STEP3 日焼け止め｜朝の最後に",
-        lead: "紫外線は肌の乾燥やくすみの原因のひとつ。夏だけでなく、外に出る日は一年中使うのがおすすめです。最近はベタつきにくいメンズ用も増えています。",
+        nav: "日焼け止め",
+        lead: "夏だけでなく、一年中。",
         slugs: ["nivea-men-uv-protector", "bulk-homme-sunscreen", "null-sunscreen-gel"],
       },
     ],
@@ -255,23 +260,20 @@ export const features: Feature[] = [
     description:
       "彼氏・夫・父へのクリスマスプレゼントにメンズコスメを。3,000円以下・6,000円以下・1万円前後の予算別に、口コミ評価の高いスキンケアを厳選。肌質がわからなくても失敗しにくい選び方も解説。",
     badge: "12月限定",
-    intro: [
-      "スキンケアを使う男性が増えたいま、メンズコスメはクリスマスプレゼントの定番になりつつあります。ただ、相手の肌質や好みがわからないと選びにくいのも事実。",
-      "この特集では、Amazon・楽天の口コミ評価が高いアイテムを予算別にまとめました。「何を選べばいいかわからない」という方は、下の選び方のコツから読んでみてください。",
-    ],
+    intro: ["予算から選ぶだけ。"],
     tips: {
       heading: "失敗しにくいギフトの選び方",
       items: [
-        "肌質がわからないなら、刺激が少なく誰でも使いやすい「洗顔料」か「乳液」が無難。",
-        "スキンケアをしていない相手には、1本で済む「オールインワン」が続けやすい。",
-        "香りの好みは分かれるので、香りが強い商品は避けるか、普段使っている香水の系統に合わせる。",
-        "すでに使っているブランドがあるなら、同じブランドのワンランク上のラインを選ぶと喜ばれやすい。",
+        "肌質がわからないなら、洗顔料か乳液",
+        "スキンケア未経験なら、オールインワン",
+        "香りの強いものは避ける",
+        "愛用ブランドがあるなら、ワンランク上を",
       ],
     },
     sections: [
       {
         heading: "3,000円以下｜気軽に渡せるプチギフト",
-        lead: "職場の同僚やちょっとしたお返しにも使いやすい価格帯。ドラッグストアでは見かけない通販ブランドを選ぶと「わざわざ選んでくれた感」が出ます。",
+        lead: "同僚へのプレゼントやお返しにも。",
         slugs: ["kiehls-ultra-facial-cream", "orbis-mr-lotion", "botchan-flower-moisturizer", "bulk-homme-face-wash", "magnifique-milk"],
         notes: {
           "kiehls-ultra-facial-cream": "乾燥する冬にぴったりの保湿クリーム。28mLの小さめサイズなら予算内で、性別問わず使える。",
@@ -283,7 +285,7 @@ export const features: Feature[] = [
       },
       {
         heading: "6,000円以下｜本命の彼氏・夫に",
-        lead: "「ちゃんと選んだ」と伝わる価格帯。デパコスブランドの定番アイテムも入ってきます。",
+        lead: "「ちゃんと選んだ」が伝わる価格帯。",
         slugs: ["kiehls-facial-fuel", "astalift-men-emulsion", "andgino-aqua-mois", "three-men-balancing-stem-jelly-wash", "lab-series-water-lotion"],
         notes: {
           "kiehls-facial-fuel": "キールズのメンズ定番。ひんやりした使用感で、朝のスキンケアにも。",
@@ -295,7 +297,7 @@ export const features: Feature[] = [
       },
       {
         heading: "1万円前後｜特別な人へのデパコスギフト",
-        lead: "百貨店ブランドの看板アイテム。自分ではなかなか買わない価格帯だからこそ、ギフトで喜ばれます。",
+        lead: "自分では買わない、百貨店ブランド。",
         slugs: ["shiseido-men-ultimune", "clinique-men-moisturizing-lotion", "labseries-ez-face-lotion", "aesop-facial-hydrating-cream", "kiehls-ds-clearly-bright-essence"],
         notes: {
           "shiseido-men-ultimune": "SHISEIDO MENの看板美容液。評価4.7・口コミ180件超。",
@@ -315,23 +317,20 @@ export const features: Feature[] = [
     description:
       "冬の乾燥で肌が粉をふく・つっぱる・ヒゲ剃り後にヒリヒリする男性へ。化粧水・乳液・保湿クリーム・オールインワンから、口コミ評価の高い保湿アイテムを厳選。冬の正しい保湿の順番も解説。",
     badge: "冬",
-    intro: [
-      "冬は気温と湿度が下がり、暖房でさらに空気が乾くため、一年でいちばん肌が乾燥しやすい季節です。夏と同じさっぱり系のケアのままだと、粉ふきやつっぱり、ヒゲ剃り後のヒリヒリにつながりがちです。",
-      "この特集では、冬に足したい保湿アイテムを種類別に紹介します。今のケアに「1つ足す」だけでも違いを感じやすいので、気になるところから取り入れてみてください。",
-    ],
+    intro: ["今のケアに、1つ足すだけ。"],
     tips: {
       heading: "冬の保湿、ここだけ押さえればOK",
       items: [
-        "洗顔はぬるま湯で。熱いお湯は皮脂を落としすぎて乾燥のもとに。",
-        "化粧水だけで終わらせず、乳液かクリームで「フタ」をする。",
-        "洗顔後・ヒゲ剃り後は、時間を空けずにすぐ保湿する。",
-        "面倒ならオールインワン1本でもOK。何もしないよりずっといい。",
+        "洗顔はぬるま湯で",
+        "化粧水のあとに、乳液かクリーム",
+        "洗顔後・ヒゲ剃り後はすぐ保湿",
+        "面倒ならオールインワン1本",
       ],
     },
     sections: [
       {
         heading: "保湿クリーム｜乾燥がひどい人の「フタ」に",
-        lead: "化粧水や乳液のあとに重ねて、うるおいを逃がしにくくするアイテム。頬や口まわりなど、特に乾く部分だけに使うのもおすすめです。",
+        lead: "乾くところだけに塗ってもOK。",
         slugs: ["nivea-men-active-age-cream", "uno-vital-cream-perfection", "kiehls-ultra-facial-cream"],
         notes: {
           "nivea-men-active-age-cream": "1,000円台で買えるエイジングケアクリーム。当サイトでもよく見られている人気アイテム。",
@@ -341,12 +340,12 @@ export const features: Feature[] = [
       },
       {
         heading: "乳液｜化粧水のあとに足すならコレ",
-        lead: "夏は化粧水だけだった人も、冬は乳液を足すのがおすすめ。べたつきが苦手なら軽めのタイプを選びましょう。",
+        lead: "夏は化粧水だけだった人に。",
         slugs: ["shiseido-men-emulsion", "orbis-mr-moisture", "bulk-homme-lotion", "magnifique-milk"],
       },
       {
         heading: "化粧水｜たっぷり使えるしっとり系",
-        lead: "冬はケチらず量を使うのがポイント。価格が手ごろで、惜しまず使える化粧水を選びました。",
+        lead: "惜しまず使える価格のものを。",
         slugs: ["muji-sensitive-toner", "oxy-moist-lotion", "astalift-men-lotion"],
         notes: {
           "muji-sensitive-toner": "口コミ8,000件超。敏感肌用で、たっぷり使っても続けやすい価格。",
@@ -354,7 +353,7 @@ export const features: Feature[] = [
       },
       {
         heading: "オールインワン｜面倒な人はこれ1本",
-        lead: "化粧水・乳液を分けるのが面倒なら、オールインワンで保湿をまとめて済ませましょう。",
+        lead: "化粧水と乳液をまとめて。",
         slugs: ["muji-all-in-one-gel", "oxy-perfect-moisture", "null-all-in-one-mist"],
       },
     ],
@@ -366,14 +365,11 @@ export const features: Feature[] = [
     shortTitle: "口コミ1,000件超えの定番メンズコスメ",
     description:
       "Amazon・楽天で口コミが1,000件以上集まっている、本当に多くの男性に使われているメンズコスメだけを集めました。評価とレビュー数で選ぶ、失敗しにくい定番アイテム一覧。",
-    intro: [
-      "口コミの件数は「それだけ多くの人が買って、使い続けている」ことの目安になります。評価が高くても口コミが数件だけの商品より、何千人もの評価が集まっている商品のほうが、自分に合う確率は読みやすいはず。",
-      "この特集では、Amazonまたは楽天で口コミが1,000件以上ある商品だけを、口コミの多い順に並べました。データは定期的に更新しています。",
-    ],
+    intro: ["口コミの多い順に並べました。"],
     sections: [
       {
         heading: "口コミ件数ランキング",
-        lead: "迷ったら、まずはこの中から選べば大きな失敗はしにくいはずです。",
+        lead: "迷ったら、この中から。",
         pick: (all) =>
           all
             .filter((p) => reviewCount(p) >= 1000)
@@ -388,10 +384,7 @@ export const features: Feature[] = [
     shortTitle: "1,000円以下のプチプラ メンズスキンケア",
     description:
       "洗顔・化粧水・乳液・オールインワン・日焼け止めまで、1,000円以下で買えるメンズスキンケアを口コミ評価順に紹介。お金をかけずにスキンケアを始めたい学生・社会人に。",
-    intro: [
-      "スキンケアは高いものを使わないと意味がない……ということはありません。大事なのは、毎日続けること。1,000円以下でも口コミ評価の高いアイテムはたくさんあります。",
-      "ここでは、価格が1,000円以下の商品をカテゴリ別に、口コミ評価の高い順に並べました。洗顔＋オールインワンの2本なら、合計2,000円以下でスキンケアを始められます。",
-    ],
+    intro: ["洗顔＋オールインワンなら、2本で2,000円以下。"],
     sections: (
       [
         ["face-wash", "洗顔料"],
