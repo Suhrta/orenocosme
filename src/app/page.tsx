@@ -81,17 +81,13 @@ function SpillingBottle({ className }: { className: string }) {
         </linearGradient>
       </defs>
       <g className="spill-bottle">
-        {/* 短いガラスの口。倒れると口が液だまりの端に重なる */}
-        <rect x="326" y="26" width="8" height="9" fill="url(#spill-glass)" />
-        <rect x="325" y="24" width="10" height="3" rx="1" fill="#c3d3e3" />
-        <rect className="spill-cap" x="320" y="4" width="20" height="21" rx="2.5" fill="url(#spill-metal)" />
-        {/* 細い首から肩が張るボトル。倒れたあとは左側が下になる */}
-        <path d="M315 52 C315 41 320 35 328 33 L332 33 C340 35 345 41 345 52 L345 93 C345 96.5 342.5 98 339 98 L321 98 C317.5 98 315 96.5 315 93 Z" fill="url(#spill-glass)" />
-        <path d="M315 50 C316 45 318 42 321 41 L321 98 C317.5 98 315 96.5 315 93 Z" fill="#2c6ca3" opacity="0.6" />
-        <rect x="339.5" y="46" width="2" height="44" rx="1" fill="#fff" />
-        <rect x="323" y="56" width="15" height="28" rx="1.5" fill="#fff" />
-        <rect x="325.5" y="67" width="10" height="1.6" fill="#0b1f3f" />
-        <rect x="327" y="71" width="7" height="1" fill="#0b1f3f" opacity="0.6" />
+        {/* 首のない円柱ボトルに、同じ太さの平たいキャップ */}
+        <rect className="spill-cap" x="315" y="6" width="30" height="24" rx="2" fill="url(#spill-metal)" />
+        <rect x="315" y="30" width="30" height="68" rx="2.5" fill="url(#spill-glass)" />
+        <path d="M315 33 C315 31 316 30 317.5 30 L321 30 L321 98 L317.5 98 C316 98 315 97 315 95.5 Z" fill="#2c6ca3" opacity="0.6" />
+        <rect x="339.5" y="34" width="2" height="58" rx="1" fill="#fff" />
+        <rect x="325" y="74" width="10" height="1.6" fill="#0b1f3f" />
+        <rect x="326.5" y="78" width="7" height="1" fill="#0b1f3f" opacity="0.6" />
       </g>
     </svg>
   );
