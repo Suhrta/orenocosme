@@ -98,7 +98,12 @@ html {
     color: rgb(255 255 255 / 0.25);
   }
   .spill-text {
-    animation: spillText 0.8s 0.9s ease-in both;
+    /* 右端が黒（見える）のぼかした帯を、右から左へ動かす */
+    mask-image: linear-gradient(to left, #000 50%, transparent 62%);
+    mask-size: 230% 100%;
+    mask-repeat: no-repeat;
+    mask-position: 100% 0;
+    animation: spillText 1s 0.8s ease-out both;
   }
 }
 @keyframes spillFall {
@@ -114,7 +119,7 @@ html {
   35% { transform: translate(12px, 0) rotate(-20deg); }
 }
 @keyframes spillText {
-  from { clip-path: inset(0 0 0 100%); }
+  from { mask-position: 0% 0; }
 }
 @keyframes spillDrip {
   from { transform: scaleY(0); }
