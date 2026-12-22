@@ -119,7 +119,8 @@ export default async function Home() {
 
       {/* 1. 2択。黄色はここのボタンだけに使う */}
       <section className="bg-navy text-white">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-14 md:pb-16">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-14 md:pb-16 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:items-center lg:gap-12">
+          <div>
           <div className="grid md:max-w-[520px]">
             <SpillingBottle className="[grid-area:1/1] w-full h-auto overflow-visible" />
             <h1 className="relative [grid-area:1/1] text-[34px] min-[360px]:text-[40px] md:text-[52px] font-black leading-[1.25] tracking-tight whitespace-nowrap">
@@ -142,6 +143,29 @@ export default async function Home() {
               6問で肌診断
             </Link>
           </div>
+          </div>
+
+          {/* PCの右側。実際の上位3商品を見せて、ランキングへ送る */}
+          <Link href="/ranking" className="group hidden lg:block">
+            <p className="text-[13px] font-bold text-white/70">いま評価が高い3本</p>
+            <div className="mt-3 grid grid-cols-3 gap-2 p-4 bg-mist rounded-xl">
+              {top3.map((product, i) => (
+                <div key={product.id} className="relative h-48">
+                  <span className="absolute left-0 top-0 z-10 text-2xl font-black text-navy leading-none">{i + 1}</span>
+                  {product.image_url && (
+                    <Image
+                      src={product.image_url}
+                      alt={product.name}
+                      fill
+                      sizes="110px"
+                      className="object-contain p-2 pt-6 mix-blend-multiply transition-transform group-hover:scale-105"
+                    />
+                  )}
+                </div>
+              ))}
+            </div>
+            <p className="mt-3 text-right text-[13px] font-bold underline underline-offset-4">ランキングを見る</p>
+          </Link>
         </div>
       </section>
 
