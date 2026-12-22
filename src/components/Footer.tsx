@@ -37,7 +37,7 @@ const footerLinks = [
 export function Footer() {
   return (
     <footer className="bg-navy text-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-12">
         <div className="mb-8">
           <Link href="/" className="inline-block">
             <span className="text-lg font-bold font-brush">オレのコスメ</span>
