@@ -21,7 +21,7 @@ export function SpillHero() {
         俺のコスメ。
       </h1>
       {/* 液がかかったところだけ、はっきりした白で重ねる。見出しが2重に読まれないよう h1 の外に置く */}
-      <p aria-hidden="true" className={`spill-text text-white ${HEADING}`}>
+      <p aria-hidden="true" className={`spill-text justify-self-start text-white ${HEADING}`}>
         俺の肌に、
         <br />
         俺のコスメ。
