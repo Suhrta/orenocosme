@@ -71,7 +71,7 @@ html {
 .spill-cap {
   transform-box: fill-box;
   transform-origin: center;
-  transform: translate(-40px, 0) rotate(-65deg);
+  transform: translate(-34px, 4px) rotate(-70deg);
 }
 .spill-puddle {
   transform-origin: 244px 80px;

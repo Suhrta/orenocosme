@@ -67,12 +67,29 @@ function SpillingBottle({ className }: { className: string }) {
         <rect className="spill-drip" x="36" y="96" width="12" height="38" rx="6" />
         <rect className="spill-drip" x="150" y="98" width="9" height="28" rx="4.5" />
       </g>
+      <defs>
+        {/* すりガラスの丸みと、金属キャップの光り方 */}
+        <linearGradient id="spill-glass" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#ffffff" />
+          <stop offset="0.55" stopColor="#eef3f8" />
+          <stop offset="1" stopColor="#c3d3e3" />
+        </linearGradient>
+        <linearGradient id="spill-metal" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="#7f93a8" />
+          <stop offset="0.35" stopColor="#dfe7ef" />
+          <stop offset="1" stopColor="#6f849a" />
+        </linearGradient>
+      </defs>
       <g className="spill-bottle">
-        <rect x="324" y="22" width="12" height="12" fill="#2c6ca3" />
-        <rect className="spill-cap" x="317" y="0" width="26" height="28" rx="4" fill="#8fa6bd" />
-        <rect x="312" y="28" width="36" height="70" rx="8" fill="#fff" />
-        <rect x="319" y="50" width="22" height="2" fill="#0b1f3f" />
-        <rect x="319" y="56" width="13" height="2" fill="#0b1f3f" />
+        <rect x="326" y="16" width="8" height="18" fill="#2c6ca3" />
+        <rect className="spill-cap" x="320" y="0" width="20" height="19" rx="2.5" fill="url(#spill-metal)" />
+        {/* 細い首から肩が張るボトル。倒れたあとは左側が下になる */}
+        <path d="M315 52 C315 41 320 35 328 33 L332 33 C340 35 345 41 345 52 L345 93 C345 96.5 342.5 98 339 98 L321 98 C317.5 98 315 96.5 315 93 Z" fill="url(#spill-glass)" />
+        <path d="M315 50 C316 45 318 42 321 41 L321 98 C317.5 98 315 96.5 315 93 Z" fill="#2c6ca3" opacity="0.6" />
+        <rect x="339.5" y="46" width="2" height="44" rx="1" fill="#fff" />
+        <rect x="323" y="56" width="15" height="28" rx="1.5" fill="#fff" />
+        <rect x="325.5" y="67" width="10" height="1.6" fill="#0b1f3f" />
+        <rect x="327" y="71" width="7" height="1" fill="#0b1f3f" opacity="0.6" />
       </g>
     </svg>
   );
@@ -104,25 +121,25 @@ export default async function Home() {
 
       {/* 1. 2択。黄色はここのボタンだけに使う */}
       <section className="bg-navy text-white">
-        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10 md:py-20">
-          <div className="grid md:max-w-2xl">
+        <div className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-12 pb-10 md:pt-14 md:pb-16">
+          <div className="grid md:max-w-[520px]">
             <SpillingBottle className="[grid-area:1/1] w-full h-auto overflow-visible" />
-            <h1 className="relative [grid-area:1/1] text-[34px] min-[360px]:text-[40px] md:text-7xl font-black leading-[1.25] tracking-tight whitespace-nowrap">
+            <h1 className="relative [grid-area:1/1] text-[34px] min-[360px]:text-[40px] md:text-[52px] font-black leading-[1.25] tracking-tight whitespace-nowrap">
               俺の肌に、
               <br />
               俺のコスメ。
             </h1>
           </div>
-          <div className="mt-6 md:mt-10 grid md:grid-cols-2 gap-3 md:gap-4 md:max-w-2xl">
+          <div className="mt-6 md:mt-8 grid md:flex gap-3">
             <Link
               href="/ranking"
-              className="flex items-center justify-center py-5 bg-cta text-navy text-xl font-black rounded-lg hover:opacity-90 transition-opacity"
+              className="flex items-center justify-center py-4 md:w-52 md:py-3 bg-cta text-navy text-lg md:text-base font-black rounded-lg hover:opacity-90 transition-opacity"
             >
               ランキングを見る
             </Link>
             <Link
               href="/diagnosis"
-              className="flex items-center justify-center py-5 border-2 border-white text-white text-xl font-black rounded-lg hover:bg-white hover:text-navy transition-colors"
+              className="flex items-center justify-center py-4 md:w-52 md:py-3 border-2 border-white text-white text-lg md:text-base font-black rounded-lg hover:bg-white hover:text-navy transition-colors"
             >
               6問で肌診断
             </Link>
@@ -133,9 +150,9 @@ export default async function Home() {
       {/* 根拠の数字。商品データから計算する */}
       <dl className="max-w-5xl mx-auto sm:px-6 lg:px-8 grid grid-cols-3 divide-x divide-border border-b border-border text-navy text-center">
         {stats.map((s) => (
-          <div key={s.label} className="flex flex-col-reverse justify-end px-1 py-5 md:py-8">
+          <div key={s.label} className="flex flex-col-reverse justify-end px-1 py-5 md:py-6">
             <dt className="mt-1 text-[10px] min-[360px]:text-[11px] md:text-[13px] text-foreground-muted">{s.label}</dt>
-            <dd className="text-xl md:text-4xl font-black leading-none">
+            <dd className="text-xl md:text-3xl font-black leading-none">
               {s.value}
               <span className="ml-0.5 text-[11px] md:text-base font-bold">{s.unit}</span>
             </dd>
@@ -144,27 +161,27 @@ export default async function Home() {
       </dl>
 
       {/* 2. TOP3 */}
-      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-14 md:pt-24 text-navy">
-        <h2 className="text-[40px] md:text-5xl font-black leading-none">TOP3</h2>
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-14 md:pt-20 text-navy">
+        <h2 className="text-[32px] md:text-4xl font-black leading-none">TOP3</h2>
         <p className="mt-3 text-[13px] text-foreground-muted">
           メンズブランド・{PICK_MIN_PRICE.toLocaleString()}円以上・口コミ{PICK_MIN_REVIEWS}件以上の評価順（1ブランド1点）
         </p>
-        <ol className="mt-8 md:mt-12 grid md:grid-cols-3 gap-4 md:gap-6">
+        <ol className="mt-6 md:mt-8 grid md:grid-cols-3 gap-3 md:gap-5">
           {top3.map((product, i) => {
             const { rating, count, source } = effectiveRating(product);
             const concerns = (product.concerns ?? []).flatMap((c) => tagInfo(c)?.short ?? []).slice(0, 2);
             return (
               <li key={product.id}>
                 <Link href={`/products/${product.slug}`} className="group h-full flex md:flex-col items-center md:items-stretch gap-3 md:gap-4 p-3 md:p-5 border border-border rounded-lg hover:border-navy transition-colors">
-                  <span className="w-7 shrink-0 text-[40px] md:text-5xl font-black leading-none">{i + 1}</span>
-                  <div className="relative shrink-0 w-24 h-28 min-[360px]:w-28 min-[360px]:h-32 md:w-full md:h-72 rounded-lg overflow-hidden bg-mist">
+                  <span className="w-7 shrink-0 text-[32px] md:text-4xl font-black leading-none">{i + 1}</span>
+                  <div className="relative shrink-0 w-24 h-28 min-[360px]:w-28 min-[360px]:h-32 md:w-full md:h-56 rounded-lg overflow-hidden bg-mist">
                     {product.image_url && (
                       <Image
                         src={product.image_url}
                         alt={product.name}
                         fill
                         sizes="(max-width: 768px) 128px, 320px"
-                        className="object-contain p-3 md:p-8 mix-blend-multiply"
+                        className="object-contain p-3 md:p-6 mix-blend-multiply"
                       />
                     )}
                   </div>
@@ -191,26 +208,26 @@ export default async function Home() {
         </ol>
         <Link
           href="/ranking"
-          className="mt-10 md:mt-14 flex items-center justify-center py-5 border-2 border-navy text-xl font-black rounded-lg hover:bg-navy hover:text-white transition-colors"
+          className="mt-8 md:mt-10 md:w-64 md:mx-auto flex items-center justify-center py-4 md:py-3 border-2 border-navy text-lg md:text-base font-black rounded-lg hover:bg-navy hover:text-white transition-colors"
         >
           もっと見る
         </Link>
       </section>
 
       {/* 3. カテゴリ */}
-      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-24 text-navy">
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-20 text-navy">
         <h2 className="text-xl font-black">種類で選ぶ</h2>
         <CategoryTiles />
       </section>
 
       {/* 4. ギフト（贈る人向けの入口） */}
-      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-16 md:py-24">
+      <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 py-16 md:py-20">
         <Link
           href="/gift"
-          className="flex items-center justify-between gap-4 rounded-lg bg-mist text-navy px-5 md:px-12 py-8 md:py-12"
+          className="flex items-center justify-between gap-4 rounded-lg bg-mist text-navy px-5 md:px-10 py-8 md:py-8"
         >
           <div className="shrink-0">
-            <h2 className="text-xl md:text-3xl font-black leading-snug">
+            <h2 className="text-xl md:text-2xl font-black leading-snug">
               彼氏・夫への
               <br />
               プレゼントに
@@ -219,7 +236,7 @@ export default async function Home() {
           </div>
           <div className="shrink-0 flex gap-2 md:gap-6">
             {giftProducts.map((p) => (
-              <div key={p.slug} className="relative w-10 min-[360px]:w-12 md:w-24 h-32 md:h-48 max-[359px]:last:hidden">
+              <div key={p.slug} className="relative w-10 min-[360px]:w-12 md:w-20 h-32 md:h-36 max-[359px]:last:hidden">
                 <Image
                   src={p.image_url!}
                   alt=""
