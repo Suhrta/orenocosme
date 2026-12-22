@@ -50,7 +50,7 @@ export const getProducts = unstable_cache(
       .order("id");
     if (limit) query = query.limit(limit);
     const { data } = await query;
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["products"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -63,7 +63,7 @@ export const getProductBySlug = unstable_cache(
       .select("*, brands(*), categories(*)")
       .eq("slug", slug)
       .single();
-    return (data as ProductWithRelations) ?? null;
+    return (data ? withImage(data as ProductWithRelations) : null);
   },
   ["product-by-slug"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -82,7 +82,7 @@ export const getProductsByCategory = unstable_cache(
       .select("*, brands(*), categories(*)")
       .eq("category_id", cat.id)
       .order("id");
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["products-by-category"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -90,6 +90,21 @@ export const getProductsByCategory = unstable_cache(
 
 // PostgREST の or() / ilike で意味を持つ文字を除去してから検索する。
 // 特に "." はフィルタ構文（field.op.value）を壊すため必須。
+// DB に画像が無い商品の画像。DB は書き換えず、表示のときだけ補う。
+const FALLBACK_IMAGES: Record<string, string> = {
+  "proactiv-skin-smoothing-mild-milk-cleanser": "/images/products/face-wash/proactiv-skin-smoothing-mild-milk-cleanser.jpg",
+  "doctor-ci-labo-vc100-ex-v": "/images/products/toner/doctor-ci-labo-vc100-ex-v.jpg",
+};
+
+function withImage(p: ProductWithRelations): ProductWithRelations {
+  const fallback = FALLBACK_IMAGES[p.slug];
+  return !p.image_url && fallback ? { ...p, image_url: fallback } : p;
+}
+
+function withImages(list: ProductWithRelations[] | null): ProductWithRelations[] {
+  return (list ?? []).map(withImage);
+}
+
 function sanitizeKeyword(raw: string): string {
   return raw.replace(/[,()."*:%]/g, "").trim();
 }
@@ -152,7 +167,7 @@ export const getFilteredProducts = unstable_cache(
     }
 
     const { data } = await query;
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["filtered-products"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -184,7 +199,7 @@ export const getProductsByBrand = unstable_cache(
       .select("*, brands(*), categories(*)")
       .eq("brand_id", brand.id)
       .order("id");
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["products-by-brand"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -226,7 +241,7 @@ export const getRankedProducts = unstable_cache(
     }
 
     const { data } = await query;
-    const products = (data as ProductWithRelations[]) ?? [];
+    const products = withImages(data as ProductWithRelations[] | null);
 
     // Amazon 評価を優先し、無ければ楽天評価にフォールバックしてランク付け。
     // どちらかで最低レビュー件数を満たす商品のみ掲載する。
@@ -253,7 +268,7 @@ export const getReviewedProducts = unstable_cache(
       .not("amazon_rating", "is", null)
       .order("amazon_review_count", { ascending: false })
       .limit(limit);
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["reviewed-products"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
@@ -294,7 +309,7 @@ export const getProductsByIds = unstable_cache(
       .from("products")
       .select("*, brands(*), categories(*)")
       .in("id", ids);
-    return (data as ProductWithRelations[]) ?? [];
+    return withImages(data as ProductWithRelations[] | null);
   },
   ["products-by-ids"],
   { revalidate: REVALIDATE, tags: [CATALOG_TAG] }
