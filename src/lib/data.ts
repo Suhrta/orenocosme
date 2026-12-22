@@ -1,3 +1,4 @@
+import { brandSlugsByAlias } from "./brands";
 import { unstable_cache } from "next/cache";
 import { supabase } from "./supabase";
 import type { Article, Brand, Category, ProductWithRelations } from "./types";
@@ -141,9 +142,22 @@ export const getFilteredProducts = unstable_cache(
           .from("brands")
           .select("id")
           .ilike("name", `%${kw}%`);
-        const brandIds = (matchingBrands ?? []).map((b) => b.id);
+        const aliasSlugs = brandSlugsByAlias(kw);
+        const { data: aliasBrands } = aliasSlugs.length
+          ? await supabase.from("brands").select("id").in("slug", aliasSlugs)
+          : { data: [] };
+        const brandIds = [...new Set([...(matchingBrands ?? []), ...(aliasBrands ?? [])].map((b) => b.id))];
+
+        // 「化粧水」「洗顔」など種類の名前でも当てる
+        const { data: matchingCategories } = await supabase
+          .from("categories")
+          .select("id")
+          .ilike("name", `%${kw}%`);
 
         const orParts = [`name.ilike.%${kw}%`];
+        if (matchingCategories && matchingCategories.length > 0) {
+          orParts.push(`category_id.in.(${matchingCategories.map((c) => c.id).join(",")})`);
+        }
         if (brandIds.length > 0) {
           orParts.push(`brand_id.in.(${brandIds.join(",")})`);
         }
