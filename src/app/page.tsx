@@ -81,8 +81,10 @@ function SpillingBottle({ className }: { className: string }) {
         </linearGradient>
       </defs>
       <g className="spill-bottle">
-        <rect x="326" y="16" width="8" height="18" fill="#2c6ca3" />
-        <rect className="spill-cap" x="320" y="0" width="20" height="19" rx="2.5" fill="url(#spill-metal)" />
+        {/* 短いガラスの口。倒れると口が液だまりの端に重なる */}
+        <rect x="326" y="26" width="8" height="9" fill="url(#spill-glass)" />
+        <rect x="325" y="24" width="10" height="3" rx="1" fill="#c3d3e3" />
+        <rect className="spill-cap" x="320" y="4" width="20" height="21" rx="2.5" fill="url(#spill-metal)" />
         {/* 細い首から肩が張るボトル。倒れたあとは左側が下になる */}
         <path d="M315 52 C315 41 320 35 328 33 L332 33 C340 35 345 41 345 52 L345 93 C345 96.5 342.5 98 339 98 L321 98 C317.5 98 315 96.5 315 93 Z" fill="url(#spill-glass)" />
         <path d="M315 50 C316 45 318 42 321 41 L321 98 C317.5 98 315 96.5 315 93 Z" fill="#2c6ca3" opacity="0.6" />
