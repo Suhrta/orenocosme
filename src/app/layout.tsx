@@ -30,7 +30,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
   },
   icons: {
-    icon: "/icon.png",
+    icon: "/site-icon.png",
     apple: "/apple-icon.png",
   },
   verification: {
