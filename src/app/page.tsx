@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CategoryTiles } from "@/components/CategoryTiles";
+import { HeroPicks, type HeroPickGroup } from "@/components/HeroPicks";
 import { isMens } from "@/lib/brands";
-import { getProducts, getRankedProducts } from "@/lib/data";
+import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
 import { tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
@@ -93,12 +94,43 @@ function SpillingBottle({ className }: { className: string }) {
   );
 }
 
+// PCの右側に出す商品。種類ごとにメンズブランドの上位5点。「すべて」は各種類の1位を集める
+const HERO_PER_CATEGORY = 5;
+function buildHeroGroups(
+  categories: { slug: string; name: string }[],
+  rankedByCategory: ProductWithRelations[][],
+): HeroPickGroup[] {
+  const groups = categories
+    .map((c, i) => ({
+      slug: c.slug,
+      label: c.name,
+      items: rankedByCategory[i]
+        .filter((p) => isMens(p) && p.image_url)
+        .slice(0, HERO_PER_CATEGORY)
+        .map((p, rank) => ({
+          slug: p.slug,
+          name: p.name,
+          brand: p.brands?.name ?? "",
+          image: p.image_url!,
+          price: p.price,
+          rating: effectiveRating(p).rating,
+          rank: rank + 1,
+          category: c.name,
+        })),
+    }))
+    .filter((g) => g.items.length > 0);
+  return [{ slug: "all", label: "すべて", items: groups.map((g) => g.items[0]) }, ...groups];
+}
+
 // トップは「ランキング」か「診断」へ送るための入口。要素を増やさず、上から順に一本道で誘導する。
 export default async function Home() {
-  const [rankedProducts, allProducts] = await Promise.all([
+  const [rankedProducts, allProducts, categories] = await Promise.all([
     getRankedProducts(),
     getProducts(),
+    getCategories(),
   ]);
+  const rankedByCategory = await Promise.all(categories.map((c) => getRankedProducts(c.slug)));
+  const heroGroups = buildHeroGroups(categories, rankedByCategory);
   const top3 = pickTop3(rankedProducts);
   const reviewTotal = allProducts.reduce((sum, p) => sum + (effectiveRating(p).count ?? 0), 0);
   const stats = [
@@ -145,27 +177,10 @@ export default async function Home() {
           </div>
           </div>
 
-          {/* PCの右側。実際の上位3商品を見せて、ランキングへ送る */}
-          <Link href="/ranking" className="group hidden lg:block">
-            <p className="text-[13px] font-bold text-white/70">いま評価が高い3本</p>
-            <div className="mt-3 grid grid-cols-3 gap-2 p-4 bg-mist rounded-xl">
-              {top3.map((product, i) => (
-                <div key={product.id} className="relative h-48">
-                  <span className="absolute left-0 top-0 z-10 text-2xl font-black text-navy leading-none">{i + 1}</span>
-                  {product.image_url && (
-                    <Image
-                      src={product.image_url}
-                      alt={product.name}
-                      fill
-                      sizes="110px"
-                      className="object-contain p-2 pt-6 mix-blend-multiply transition-transform group-hover:scale-105"
-                    />
-                  )}
-                </div>
-              ))}
-            </div>
-            <p className="mt-3 text-right text-[13px] font-bold underline underline-offset-4">ランキングを見る</p>
-          </Link>
+          {/* PCの右側。種類を選ぶと、その種類の上位商品が入れ替わって表示される */}
+          <div className="hidden lg:block">
+            <HeroPicks groups={heroGroups} />
+          </div>
         </div>
       </section>
 
