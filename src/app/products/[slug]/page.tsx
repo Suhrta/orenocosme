@@ -345,24 +345,26 @@ export default async function ProductDetailPage(
               </PurchaseLink>
             </div>
 
-            {[
-              { title: "メリット", mark: "○", items: product.ai_review_pros ?? [] },
-              { title: "デメリット", mark: "△", items: product.ai_review_cons ?? [] },
-            ]
-              .filter((g) => g.items.length > 0)
-              .map((g) => (
-                <div key={g.title} className="mt-6">
-                  <h2 className="text-base font-black">{g.title}</h2>
-                  <ul className="mt-2 space-y-1.5">
-                    {g.items.map((text) => (
-                      <li key={text} className="flex gap-2 text-[15px] leading-snug">
-                        <span aria-hidden="true" className="font-black">{g.mark}</span>
-                        {text}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
+            <div className="mt-6 grid gap-4 lg:grid-cols-2 lg:gap-3">
+              {[
+                { title: "メリット", mark: "○", items: product.ai_review_pros ?? [] },
+                { title: "デメリット", mark: "△", items: product.ai_review_cons ?? [] },
+              ]
+                .filter((g) => g.items.length > 0)
+                .map((g) => (
+                  <div key={g.title} className="lg:rounded-lg lg:border lg:border-border lg:bg-mist lg:p-3">
+                    <h2 className="text-base font-black">{g.title}</h2>
+                    <ul className="mt-2 space-y-1.5 lg:mt-1.5 lg:space-y-1">
+                      {g.items.map((text) => (
+                        <li key={text} className="flex gap-2 text-[15px] leading-snug lg:text-sm">
+                          <span aria-hidden="true" className="font-black">{g.mark}</span>
+                          {text}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+            </div>
 
             {digest && (
               <div className="bg-mist rounded-lg p-4 mt-6">
@@ -375,7 +377,7 @@ export default async function ProductDetailPage(
             )}
 
             {(product.skin_types?.length > 0 || product.concerns?.length > 0) && (
-              <div className="mt-8">
+              <div className="mt-6 lg:mt-5">
                 <p className="text-base font-black mb-2">こんな肌・悩みの人に</p>
                 <div className="flex flex-wrap gap-2">
                   {[...(product.skin_types ?? []), ...(product.concerns ?? [])].map((t) => {
