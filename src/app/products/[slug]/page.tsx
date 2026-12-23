@@ -20,6 +20,7 @@ import { isUnisex } from "@/lib/brands";
 import { effectiveRating } from "@/lib/types";
 import { buildAmazonUrl, buildRakutenUrl } from "@/lib/affiliate";
 import { formatDate, unitPrice } from "@/lib/format";
+import { categoryUsage, monthlyCost } from "@/lib/usage";
 
 export const revalidate = 3600;
 
@@ -69,6 +70,8 @@ export default async function ProductDetailPage(
 
   const brand = product.brands;
   const category = product.categories;
+  const usage = category ? categoryUsage[category.slug] : undefined;
+  const monthly = monthlyCost(category?.slug, product.price, product.volume);
   const { rating, count: ratingCount } = effectiveRating(product);
   const digest = reviewDigests[product.slug];
   const ratings = [
@@ -258,6 +261,29 @@ export default async function ProductDetailPage(
                 <p className="text-[11px] text-foreground-muted mt-1">
                   参考価格です。実際の価格は購入先でご確認ください。
                   {formatDate(product.updated_at) && `（${formatDate(product.updated_at)}更新）`}
+                </p>
+                {monthly && (
+                  <p className="text-sm font-bold mt-2">
+                    1ヶ月あたり約&yen;{monthly.yen.toLocaleString()}
+                    <span className="text-[11px] font-normal text-foreground-muted ml-1">
+                      （1日{monthly.perDay}回・1回約{monthly.perUse}{monthly.unit === "mL" ? "ml" : "g"}で使った場合の目安）
+                    </span>
+                  </p>
+                )}
+              </div>
+            )}
+
+            {usage && (
+              <div className="mb-6 rounded-lg border border-border p-4">
+                <h3 className="text-sm font-bold text-foreground mb-2">使い方の目安</h3>
+                <ul className="space-y-1 text-sm text-foreground-muted">
+                  <li>順番：{usage.order}</li>
+                  <li>タイミング：{usage.timing}</li>
+                  <li>量：{usage.amount}</li>
+                  <li>{usage.time}</li>
+                </ul>
+                <p className="text-[11px] text-foreground-muted mt-2">
+                  {category?.name}の一般的な使い方です。詳しい使い方は商品パッケージ・公式サイトで確認してください。
                 </p>
               </div>
             )}
