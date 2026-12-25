@@ -7,7 +7,7 @@ import { SpillHero } from "@/components/SpillHero";
 import { isMens } from "@/lib/brands";
 import { getCategories, getProducts, getRankedProducts } from "@/lib/data";
 import { giftHeroSlugs, resolveGiftItems } from "@/lib/gift";
-import { tagInfo } from "@/lib/tags";
+import { CONCERN_KEYS, tagInfo } from "@/lib/tags";
 import { effectiveRating, type ProductWithRelations } from "@/lib/types";
 
 export const revalidate = 3600;
@@ -213,6 +213,18 @@ export default async function Home() {
       <section className="max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 pt-16 md:pt-20 text-navy">
         <h2 className="text-xl font-black">種類で選ぶ</h2>
         <CategoryTiles />
+        <h2 className="text-xl font-black mt-10">悩みから選ぶ</h2>
+        <div className="mt-4 flex flex-wrap gap-2">
+          {CONCERN_KEYS.map((k) => (
+            <Link
+              key={k}
+              href={`/concerns/${k}`}
+              className="text-sm px-4 py-2 bg-white border border-border rounded-full text-navy hover:border-navy transition-colors"
+            >
+              {tagInfo(k)?.short}
+            </Link>
+          ))}
+        </div>
       </section>
 
       {/* 4. ギフト（贈る人向けの入口） */}
