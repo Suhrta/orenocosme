@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getCategories, getProducts } from "@/lib/data";
@@ -6,6 +7,9 @@ import { effectiveRating } from "@/lib/types";
 import type { ProductWithRelations } from "@/lib/types";
 import { ALL_TAG_KEYS, CONCERN_KEYS, SKIN_TYPE_KEYS, tagInfo } from "@/lib/tags";
 import { ProductCard } from "@/components/ProductCard";
+import { PurchaseLink } from "@/components/PurchaseLink";
+import { buildRakutenUrl } from "@/lib/affiliate";
+import { monthlyCost } from "@/lib/usage";
 
 export const revalidate = 3600;
 
@@ -23,6 +27,23 @@ const byRating = (a: ProductWithRelations, b: ProductWithRelations) => {
   const ra = effectiveRating(a), rb = effectiveRating(b);
   return (rb.rating ?? 0) - (ra.rating ?? 0) || (rb.count ?? 0) - (ra.count ?? 0);
 };
+
+// 「まずこれ1本」の選定: 口コミ件数が100件以上→50件以上→30件以上と段階的に緩め、
+// 最初に該当商品があった段階で評価最上位（同点は件数が多い方）の1点を選ぶ。30件未満しかなければ出さない。
+const FIRST_PICK_THRESHOLDS = [100, 50, 30];
+
+function pickFirst(items: ProductWithRelations[]) {
+  for (const min of FIRST_PICK_THRESHOLDS) {
+    const hit = items
+      .filter((p) => {
+        const { rating, count } = effectiveRating(p);
+        return rating != null && (count ?? 0) >= min;
+      })
+      .sort(byRating)[0];
+    if (hit) return hit;
+  }
+  return null;
+}
 
 function titleFor(label: string, kind: "skin" | "concern") {
   return kind === "skin"
@@ -57,6 +78,13 @@ export default async function ConcernPage(props: PageProps<"/concerns/[tag]">) {
       items: tagged.filter((p) => p.category_id === c.id).sort(byRating).slice(0, 8),
     }))
     .filter((s) => s.items.length > 0);
+
+  const first = pickFirst(tagged);
+  const firstRating = first ? effectiveRating(first) : null;
+  const firstMonthly = first ? monthlyCost(first.categories?.slug, first.price, first.volume) : null;
+  const firstRakutenUrl = first
+    ? buildRakutenUrl({ keyword: `${first.brands?.name ?? ""} ${first.name}`, url: first.affiliate_links?.rakuten })
+    : null;
 
   const siblings = (info.kind === "skin" ? SKIN_TYPE_KEYS : CONCERN_KEYS).filter((k) => k !== tag);
   const others = (info.kind === "skin" ? CONCERN_KEYS : SKIN_TYPE_KEYS);
@@ -117,6 +145,80 @@ export default async function ConcernPage(props: PageProps<"/concerns/[tag]">) {
           )}
         </div>
       </section>
+
+      {first && firstRating && firstRakutenUrl && (
+        <section className="pt-10">
+          <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="rounded-lg border-2 border-navy p-4 md:p-6">
+              <h2 className="text-sm font-black text-navy mb-3">まずこれ1本</h2>
+              <div className="flex gap-4 md:gap-6">
+                <Link
+                  href={`/products/${first.slug}`}
+                  className="relative shrink-0 w-28 h-28 md:w-44 md:h-44 bg-mist rounded-lg overflow-hidden"
+                >
+                  {first.image_url && (
+                    <Image
+                      src={first.image_url}
+                      alt={first.name}
+                      fill
+                      sizes="(max-width: 768px) 112px, 176px"
+                      className="object-contain p-3 mix-blend-multiply"
+                    />
+                  )}
+                </Link>
+                <div className="min-w-0 text-navy">
+                  <p className="text-xs text-foreground-muted">
+                    {first.brands?.name}
+                    {first.categories && `・${first.categories.name}`}
+                  </p>
+                  <Link href={`/products/${first.slug}`} className="block mt-1 text-base md:text-xl font-black leading-snug hover:underline">
+                    {first.name}
+                  </Link>
+                  <p className="mt-2 text-[13px]">
+                    <span className="text-cta">★</span> {firstRating.rating?.toFixed(1)}
+                    <span className="text-foreground-muted ml-1">（口コミ{firstRating.count?.toLocaleString()}件）</span>
+                  </p>
+                  {first.price != null && (
+                    <p className="mt-1 text-sm font-bold">
+                      &yen;{first.price.toLocaleString()}
+                      {firstMonthly && (
+                        <span className="ml-2 text-[11px] font-normal text-foreground-muted">
+                          1ヶ月あたり約&yen;{firstMonthly.yen.toLocaleString()}
+                        </span>
+                      )}
+                    </p>
+                  )}
+                </div>
+              </div>
+              <p className="mt-3 text-[13px] text-navy">
+                {info.label}
+                {info.kind === "skin" ? "の人向けで" : "が気になる人向けで"}、口コミ{firstRating.count?.toLocaleString()}件・★{firstRating.rating?.toFixed(1)}と、件数・評価の両方が高い1本です。
+              </p>
+              <div className="mt-4 flex gap-2">
+                <Link
+                  href={`/products/${first.slug}`}
+                  className="flex-1 inline-flex items-center justify-center px-4 py-3 border-2 border-navy text-navy font-bold rounded-lg text-sm hover:bg-navy hover:text-white transition-colors"
+                >
+                  詳しく見る
+                </Link>
+                <PurchaseLink
+                  href={firstRakutenUrl}
+                  rel="nofollow sponsored noopener"
+                  className="flex-1 inline-flex items-center justify-center px-4 py-3 bg-[#BF0000] text-white font-bold rounded-lg hover:bg-[#A00000] transition-colors text-sm"
+                  product={first.slug}
+                  destination="rakuten"
+                  placement="concern"
+                >
+                  楽天市場で購入
+                </PurchaseLink>
+              </div>
+              <p className="mt-3 text-[11px] text-foreground-muted">
+                選定条件：この悩みに該当する商品のうち、口コミ100件以上の中で評価が最も高い商品（該当がなければ50件以上、30件以上と緩めて選定）。効果を保証するものではありません。
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
 
       {sections.map((s) => (
         <section key={s.category.id} id={s.category.slug} className="pt-10 pb-4 scroll-mt-16">
